@@ -101,7 +101,9 @@ function init() {
     .then(({ auth, authLib }) => {
       authLib.onAuthStateChanged(auth, (user) => {
         setState({ ready: true, user: user ? toAccount(user) : null })
-        if (user) {
+        // Sync once per browser session (not on every page load), so the
+        // database is used as little as possible
+        if (user && !syncedThisSession(user.uid)) {
           syncProgress().catch((e) => setState({ error: String(e.message) }))
         }
       })
@@ -210,6 +212,24 @@ const readLocal = () => {
 
 // After signing in: tasks solved in this browser before signing in are saved
 // to the account, and tasks solved on another device are marked solved here.
+const SYNC_KEY = "scores-synced:"
+
+function syncedThisSession(uid) {
+  try {
+    return window.sessionStorage.getItem(SYNC_KEY + uid) === "1"
+  } catch (e) {
+    return false
+  }
+}
+
+function markSynced(uid) {
+  try {
+    window.sessionStorage.setItem(SYNC_KEY + uid, "1")
+  } catch (e) {
+    // storage unavailable: the next page load syncs again
+  }
+}
+
 async function syncProgress() {
   const sdk = await loadSdk()
   const { fs } = sdk
@@ -228,12 +248,22 @@ async function syncProgress() {
       }
     }
   })
-  // Always refresh the profile (name, GitHub username) and add missing tasks
-  // (an empty map in a merge would replace all saved tasks, so the tasks
-  // field is only sent when there is something to add)
-  const update = { ...profileFields(fs) }
-  if (!snap.exists() || Object.keys(missing).length > 0) update.tasks = missing
-  await fs.setDoc(ref, update, { merge: true })
+  // Write only when something changed: a new record, tasks to add, or a
+  // changed name or GitHub username. (An empty map in a merge would replace
+  // all saved tasks, so the tasks field is only sent when there is
+  // something to add.)
+  const saved = snap.exists() ? snap.data() : {}
+  const hasMissing = Object.keys(missing).length > 0
+  const profileChanged =
+    saved.name !== state.user.name ||
+    (saved.email || "") !== state.user.email ||
+    (state.user.username && saved.username !== state.user.username)
+  if (!snap.exists() || hasMissing || profileChanged) {
+    const update = { ...profileFields(fs) }
+    if (!snap.exists() || hasMissing) update.tasks = missing
+    await fs.setDoc(ref, update, { merge: true })
+  }
+  markSynced(state.user.uid)
 
   let changed = false
   Object.entries(remote).forEach(([id, value]) => {
