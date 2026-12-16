@@ -1,5 +1,5 @@
 ---
-path: '/part-7/3-copilot'
+path: '/part-3/3-copilot'
 title: 'Setting Up and Using GitHub Copilot in Visual Studio Code  '
 hidden: false
 ---

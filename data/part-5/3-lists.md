@@ -1,5 +1,5 @@
 ---
-path: '/part-4/3-lists'
+path: '/part-5/3-lists'
 title: 'Lists'
 hidden: false
 ---

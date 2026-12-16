@@ -1,5 +1,5 @@
 ---
-path: '/part-6/3-errors'
+path: '/part-7/3-errors'
 title: 'Handling errors'
 hidden: false
 ---

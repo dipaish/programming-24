@@ -1,5 +1,5 @@
 ---
-path: '/part-7/4-practice-tasks'
+path: '/part-3/4-practice-tasks'
 title: 'Practice tasks'
 hidden: false
 ---

@@ -1,5 +1,5 @@
 ---
-path: '/part-4/2-more-functions'
+path: '/part-5/2-more-functions'
 title: 'More functions'
 hidden: false
 ---
@@ -94,7 +94,7 @@ The actual issue becomes clear when we try executing the function call specified
 
 <img src="4_2_2.png">
 
-The last lines produced by the execution, highlighted in the above image, tell us that line 4 of our code causes the error _IndexError: string index out of range_. In the [previous part](/part-3/2-working-with-strings) there was a similar example, where we tried to use an index that fell outside the scope of the string. This time the error appears because we are trying to access the first character of an empty string, that is, a string of length 0.
+The last lines produced by the execution, highlighted in the above image, tell us that line 4 of our code causes the error _IndexError: string index out of range_. In the [previous part](/part-4/2-working-with-strings) there was a similar example, where we tried to use an index that fell outside the scope of the string. This time the error appears because we are trying to access the first character of an empty string, that is, a string of length 0.
 
 ## Function calls within function calls
 

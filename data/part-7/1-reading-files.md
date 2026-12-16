@@ -1,5 +1,5 @@
 ---
-path: '/part-6/1-reading-files'
+path: '/part-7/1-reading-files'
 title: 'Reading files'
 hidden: false
 ---
@@ -122,7 +122,7 @@ directly to the root of the exercise directory
 
 ## Debugging code which handles files
 
-Using the Visual Studio Code [debugger](/part-4/1-vscode#the-built-in-debugger) with programs which handle files will often result in a nasty looking error message:
+Using the Visual Studio Code [debugger](/part-5/1-vscode#the-built-in-debugger) with programs which handle files will often result in a nasty looking error message:
 
 <img src="6_1_4.png">
 

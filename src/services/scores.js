@@ -295,6 +295,14 @@ async function syncProgress() {
   }
 }
 
+// The signed-in student's own saved results ({ tasks: {...} } or null)
+export async function fetchMyResults() {
+  if (!scoresEnabled() || !state.user) return null
+  const sdk = await loadSdk()
+  const snap = await sdk.fs.getDoc(resultRef(sdk, state.user.uid))
+  return snap.exists() ? snap.data() : null
+}
+
 // ---------- Teacher functions ----------
 // Allowed only for the course's teachers and the admins in firestore.rules.
 

@@ -1,213 +1,217 @@
-// Practice tasks for Part 4. See tasks/README.md for the format.
+// Practice tasks for Part 3. See tasks/README.md for the format.
 const tasks = [
   {
-    id: "p4-mean",
-    title: "Mean of three",
+    id: "p4-countdown",
+    title: "Countdown",
     difficulty: "easy",
     description: `
-Write a function \`mean(a, b, c)\` which **returns** the mean (average) of its three arguments.`,
+Write a program which asks for a starting number and counts down from it to 1 using a \`while\` loop with a condition. Finally it prints \`Liftoff!\``,
     examples: [
-      `>>> print(mean(1, 2, 3))
-2.0
->>> print(mean(5, 10, 0))
-5.0`,
+      `Start from: **3**
+3
+2
+1
+Liftoff!`,
     ],
-    starter: `def mean(a, b, c):
-    pass
-
-if __name__ == "__main__":
-    print(mean(1, 2, 3))
-`,
+    starter: ``,
     tests: [
-      { after: "print(mean(1, 2, 3))", exact: true, expect: ["2.0"] },
-      { after: "print(mean(5, 10, 0))", exact: true, expect: ["5.0"] },
-      { after: "print(mean(3, 6, 9))", exact: true, expect: ["6.0"] },
-    ],
-    hint: "The function should use `return`, not `print`.",
-    solution: `def mean(a, b, c):
-    return (a + b + c) / 3`,
-  },
-  {
-    id: "p4-list-stats",
-    title: "List statistics",
-    difficulty: "medium",
-    description: `
-Write a program which asks the user for integers until they type \`0\`. The numbers are stored in a list. Finally the program prints the list, the list in ascending order, and the sum of the numbers.`,
-    examples: [
-      `Number: **5**
-Number: **2**
-Number: **9**
-Number: **0**
-Numbers: [5, 2, 9]
-Sorted: [2, 5, 9]
-Sum: 16`,
-    ],
-    starter: `numbers = []
-`,
-    tests: [
+      { input: ["3"], exact: true, expect: ["3", "2", "1", "Liftoff!"] },
+      { input: ["1"], exact: true, expect: ["1", "Liftoff!"] },
       {
-        input: ["5", "2", "9", "0"],
+        input: ["5"],
         exact: true,
-        expect: ["Numbers: [5, 2, 9]", "Sorted: [2, 5, 9]", "Sum: 16"],
+        expect: ["5", "4", "3", "2", "1", "Liftoff!"],
       },
-      {
-        input: ["0"],
-        exact: true,
-        expect: ["Numbers: []", "Sorted: []", "Sum: 0"],
-      },
-    ],
-    hint: "Use `append` to add items to the list, `sorted(numbers)` to get a sorted copy and `sum(numbers)` for the sum.",
-    solution: `numbers = []
-while True:
-    number = int(input("Number: "))
-    if number == 0:
-        break
-    numbers.append(number)
-print(f"Numbers: {numbers}")
-print(f"Sorted: {sorted(numbers)}")
-print(f"Sum: {sum(numbers)}")`,
-  },
-  {
-    id: "p4-sum-of-evens",
-    title: "Sum of even numbers",
-    difficulty: "easy",
-    description: `
-Write a function \`sum_of_evens(numbers)\` which takes a list of integers and returns the sum of the even numbers in it. Use a \`for\` loop.`,
-    examples: [
-      `>>> print(sum_of_evens([1, 2, 3, 4, 10]))
-16`,
-    ],
-    starter: `def sum_of_evens(numbers):
-    pass
-`,
-    tests: [
-      {
-        after: "print(sum_of_evens([1, 2, 3, 4, 10]))",
-        exact: true,
-        expect: ["16"],
-      },
-      { after: "print(sum_of_evens([1, 3, 5]))", exact: true, expect: ["0"] },
-      { after: "print(sum_of_evens([]))", exact: true, expect: ["0"] },
-      { after: "print(sum_of_evens([-2, 8]))", exact: true, expect: ["6"] },
     ],
     requires: [
-      { pattern: "\\bfor\\b", message: "Use a for loop in this task." },
+      { pattern: "\\bwhile\\b", message: "Use a while loop in this task." },
     ],
-    solution: `def sum_of_evens(numbers):
-    total = 0
-    for number in numbers:
-        if number % 2 == 0:
-            total += number
-    return total`,
+    solution: `number = int(input("Start from: "))
+while number > 0:
+    print(number)
+    number -= 1
+print("Liftoff!")`,
   },
   {
-    id: "p4-receipt",
-    title: "Receipt",
-    difficulty: "medium",
+    id: "p4-word-frame",
+    title: "Framed word",
+    difficulty: "easy",
     description: `
-Write a function \`print_receipt(items)\` which takes a list of \`[name, price]\` pairs and prints a receipt. Each product name is printed left-aligned in a column of 12 characters and the price right-aligned in a column of 8 characters with two decimals. Finally the total is printed in the same format.`,
+Write a program which asks for a word and prints it inside a frame of asterisks. There is one space between the word and the frame on both sides.`,
     examples: [
-      `>>> print_receipt([["Coffee", 3.5], ["Sandwich", 6.9]])
-Coffee          3.50
-Sandwich        6.90
-TOTAL          10.40`,
+      `Word: **python**
+**********
+* python *
+**********`,
     ],
-    starter: `def print_receipt(items):
-    pass
-`,
+    starter: ``,
     tests: [
       {
-        after: 'print_receipt([["Coffee", 3.5], ["Sandwich", 6.9]])',
+        input: ["python"],
         exact: true,
+        expect: ["**********", "* python *", "**********"],
+      },
+      { input: ["hi"], exact: true, expect: ["******", "* hi *", "******"] },
+    ],
+    hint: 'The frame is `len(word) + 4` characters wide. A string can be repeated with `*`, e.g. `"*" * 5`.',
+    solution: `word = input("Word: ")
+print("*" * (len(word) + 4))
+print("* " + word + " *")
+print("*" * (len(word) + 4))`,
+  },
+  {
+    id: "p4-reverse",
+    title: "Backwards",
+    difficulty: "medium",
+    description: `
+Write a program which asks for a string and prints its characters one per line, starting from the last character. Use a loop and indexing.`,
+    examples: [
+      `Text: **abc**
+c
+b
+a`,
+    ],
+    starter: ``,
+    tests: [
+      { input: ["abc"], exact: true, expect: ["c", "b", "a"] },
+      { input: ["Hello"], exact: true, expect: ["o", "l", "l", "e", "H"] },
+    ],
+    hint: "The index of the last character is `len(text) - 1`.",
+    solution: `text = input("Text: ")
+index = len(text) - 1
+while index >= 0:
+    print(text[index])
+    index -= 1`,
+  },
+  {
+    id: "p4-grid",
+    title: "Multiplication grid",
+    difficulty: "medium",
+    description: `
+Write a program which asks for a number \`n\` and prints an \`n\` × \`n\` multiplication grid. The numbers on each row are separated by one space.`,
+    examples: [
+      `Size: **3**
+1 2 3
+2 4 6
+3 6 9`,
+    ],
+    starter: ``,
+    tests: [
+      { input: ["3"], exact: true, expect: ["1 2 3", "2 4 6", "3 6 9"] },
+      { input: ["1"], exact: true, expect: ["1"] },
+      {
+        input: ["4"],
+        exact: true,
+        expect: ["1 2 3 4", "2 4 6 8", "3 6 9 12", "4 8 12 16"],
+      },
+    ],
+    hint: "Use one loop inside another. Build each row as a string and print it when the inner loop is done.",
+    solution: `n = int(input("Size: "))
+row = 1
+while row <= n:
+    line = ""
+    col = 1
+    while col <= n:
+        line += str(row * col) + " "
+        col += 1
+    print(line.strip())
+    row += 1`,
+  },
+  {
+    id: "p4-greet-function",
+    title: "A function that greets",
+    difficulty: "easy",
+    description: `
+Write a function named \`greet(name)\` which prints a greeting for the given name. For example, the call \`greet("Emma")\` prints:
+
+\`Hello Emma, nice to see you!\`
+
+You don't need to call the function yourself; the checks will call it.`,
+    starter: `def greet(name):
+    # write your code here
+    pass
+
+# You can test your function here:
+greet("Emma")
+`,
+    tests: [
+      { after: 'greet("Emma")', expect: ["Hello Emma, nice to see you!"] },
+      {
+        after: 'greet("Ali")\ngreet("Sofia")',
         expect: [
-          "Coffee          3.50",
-          "Sandwich        6.90",
-          "TOTAL          10.40",
+          "Hello Ali, nice to see you!",
+          "Hello Sofia, nice to see you!",
         ],
       },
+    ],
+    requires: [
       {
-        after: 'print_receipt([["Tea", 2]])',
-        exact: true,
-        expect: ["Tea             2.00", "TOTAL           2.00"],
+        pattern: "def\\s+greet\\s*\\(",
+        message: "Define a function named greet.",
       },
     ],
-    hint: 'f-strings can align values: `f"{name:<12}{price:>8.2f}"`.',
-    solution: `def print_receipt(items):
-    total = 0
-    for name, price in items:
-        print(f"{name:<12}{price:>8.2f}")
-        total += price
-    print(f"{'TOTAL':<12}{total:>8.2f}")`,
+    solution: `def greet(name):
+    print(f"Hello {name}, nice to see you!")`,
   },
   {
-    id: "p4-palindrome",
-    title: "Palindromes",
+    id: "p4-square-function",
+    title: "Character square",
     difficulty: "medium",
     description: `
-A palindrome is a word which reads the same backwards and forwards, such as _level_ or _kayak_.
-
-Write a function \`is_palindrome(word)\` which returns \`True\` if the word is a palindrome and \`False\` otherwise. Upper and lower case letters are treated as equal.`,
+Write a function \`square(size, character)\` which prints a square of the given size made of the given character.`,
     examples: [
-      `>>> print(is_palindrome("Level"))
-True
->>> print(is_palindrome("python"))
-False`,
+      `>>> square(3, "#")
+###
+###
+###`,
     ],
-    starter: `def is_palindrome(word):
+    starter: `def square(size, character):
     pass
 `,
     tests: [
-      { after: 'print(is_palindrome("Level"))', exact: true, expect: ["True"] },
-      { after: 'print(is_palindrome("kayak"))', exact: true, expect: ["True"] },
+      { after: 'square(3, "#")', exact: true, expect: ["###", "###", "###"] },
+      { after: 'square(1, "x")', exact: true, expect: ["x"] },
       {
-        after: 'print(is_palindrome("python"))',
+        after: 'square(4, "*")',
         exact: true,
-        expect: ["False"],
+        expect: ["****", "****", "****", "****"],
       },
-      { after: 'print(is_palindrome("a"))', exact: true, expect: ["True"] },
     ],
-    hint: "The slice `word[::-1]` gives the word reversed, and `word.lower()` converts it to lowercase.",
-    solution: `def is_palindrome(word):
-    word = word.lower()
-    return word == word[::-1]`,
+    hint: 'Only the function call in the check should print anything, so test your function inside an `if __name__ == "__main__":` block, or remove your own test calls.',
+    solution: `def square(size, character):
+    i = 0
+    while i < size:
+        print(character * size)
+        i += 1`,
   },
   {
-    id: "p4-long-words",
-    title: "Long words",
+    id: "p4-vowels",
+    title: "Vowel counter",
     difficulty: "challenge",
     description: `
-Write a function \`long_words(sentence, length)\` which returns a list of the words in the sentence that are longer than the given length. The words keep their original order. You can assume words are separated by single spaces and there is no punctuation.`,
+Write a function \`count_vowels(text)\` which prints how many vowels (a, e, i, o, u, y) the text contains. Both lowercase and uppercase letters count.`,
     examples: [
-      `>>> print(long_words("the quick brown fox jumps", 3))
-['quick', 'brown', 'jumps']`,
+      `>>> count_vowels("Programming is fun")
+Vowels: 5`,
     ],
-    starter: `def long_words(sentence, length):
+    starter: `def count_vowels(text):
     pass
 `,
     tests: [
-      {
-        after: 'print(long_words("the quick brown fox jumps", 3))',
-        exact: true,
-        expect: ["['quick', 'brown', 'jumps']"],
-      },
-      {
-        after: 'print(long_words("a bb ccc", 5))',
-        exact: true,
-        expect: ["[]"],
-      },
-      {
-        after: 'print(long_words("programming is fun", 1))',
-        exact: true,
-        expect: ["['programming', 'is', 'fun']"],
-      },
+      { after: 'count_vowels("Programming is fun")', expect: ["Vowels: 5"] },
+      { after: 'count_vowels("xyz")', expect: ["Vowels: 1"] },
+      { after: 'count_vowels("AEIOU")', expect: ["Vowels: 5"] },
+      { after: 'count_vowels("")', expect: ["Vowels: 0"] },
     ],
-    hint: "`sentence.split()` gives a list of the words.",
-    solution: `def long_words(sentence, length):
-    result = []
-    for word in sentence.split():
-        if len(word) > length:
-            result.append(word)
-    return result`,
+    hint: 'Go through the text one character at a time. The `in` operator tells whether a character is in a string, e.g. `char in "aeiouy"`.',
+    solution: `def count_vowels(text):
+    count = 0
+    index = 0
+    while index < len(text):
+        if text[index].lower() in "aeiouy":
+            count += 1
+        index += 1
+    print(f"Vowels: {count}")`,
   },
 ]
 

@@ -287,7 +287,7 @@ Hi Mark , you are 37 years old. You live in Palo Alto .
 
 Notice the automatically inserted whitespace between each comma-separated part of the printout. Preventing `print` from adding the extra spaces is technically possible, but not worth the trouble given that we can instead use f-strings.
 
-In its simplicity the comma notation of the `print` command can often be useful, but it does sometimes cause more trouble than it's worth. F-strings are usually a more reliable option. In part 4 you will learn more about the handy features of f-strings when it comes to formatting printouts.
+In its simplicity the comma notation of the `print` command can often be useful, but it does sometimes cause more trouble than it's worth. F-strings are usually a more reliable option. In [Part 5](/part-5/5-print-statement-formatting) you will learn more about the handy features of f-strings when it comes to formatting printouts.
 
 <text-box variant="hint" name="F-strings and Python versions">
 

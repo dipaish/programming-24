@@ -1,5 +1,5 @@
 ---
-path: '/part-3/2-working-with-strings'
+path: '/part-4/2-working-with-strings'
 title: 'Working with strings'
 hidden: false
 ---
@@ -377,7 +377,7 @@ Found it at the index 3
 
 <text-box variant='hint' name='Methods'>
 
-Above we used the string _method_ `find`. Methods work quite similarly to the _functions_ covered in the previous part. What distinguishes them from functions is that methods are always attached to the _object_ they are called on. The object is the entity named before the method in the method call. In the case of `find` the object is the string where the method looks for the substring it has as an argument.
+Above we used the string _method_ `find`. Methods work quite similarly to _functions_ such as `len` and `print`. What distinguishes them from functions is that methods are always attached to the _object_ they are called on. The object is the entity named before the method in the method call. In the case of `find` the object is the string where the method looks for the substring it has as an argument.
 
 </text-box>
 

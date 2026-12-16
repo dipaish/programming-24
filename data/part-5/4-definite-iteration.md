@@ -1,5 +1,5 @@
 ---
-path: '/part-4/4-definite-iteration'
+path: '/part-5/4-definite-iteration'
 title: 'Definite iteration'
 hidden: false
 ---
@@ -210,7 +210,7 @@ From now on there will be no more reminders in the templates to use the `if __na
 
 **NB:** some exercises, like the _Palindromes_ exercise coming up in this section, expect you to also write code which calls the function you wrote. This code should _not_ be placed within an `if __name__ == "__main__"` block. The automatic tests will not execute any code within that block, so your solution will not be complete if you place your function calls there.
 
-In these exercises we will be using lists as arguments and return values. This was covered in the [previous section](/part-4/3-lists#a-list-as-an-argument-or-a-return-value), if you need a refresher.
+In these exercises we will be using lists as arguments and return values. This was covered in the [previous section](/part-5/3-lists#a-list-as-an-argument-or-a-return-value), if you need a refresher.
 
 ## Finding the best or the worst item in a list
 

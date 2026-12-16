@@ -1,12 +1,12 @@
 ---
-path: '/part-4/7-practice-tasks'
+path: '/part-7/5-practice-tasks'
 title: 'Practice tasks'
 hidden: false
 ---
 
 <text-box variant='learningObjectives' name='About these tasks'>
 
-These tasks let you practise what you learnt in Part 4: functions that return values, lists, `for` loops, formatted printing and string methods.
+These tasks let you practise what you learnt in Part 7: reading and writing files, handling errors.
 
 - Solve them **right here in your browser**: Python runs on this page, so you do not need to install anything.
 - Or solve them in your **GitHub Codespace** and paste your code back here to check it.
@@ -14,4 +14,4 @@ These tasks let you practise what you learnt in Part 4: functions that return va
 
 </text-box>
 
-<practice-tasks part="4"></practice-tasks>
+<practice-tasks part="7"></practice-tasks>

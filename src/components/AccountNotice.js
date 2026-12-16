@@ -1,4 +1,5 @@
 import React, { useState } from "react"
+import { Link } from "gatsby"
 import styled from "styled-components"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import { faGithub } from "@fortawesome/free-brands-svg-icons"
@@ -44,7 +45,8 @@ const AccountNotice = () => {
         <span>
           Signed in as <strong>{account.user.name}</strong>
           {account.user.username ? ` (@${account.user.username})` : ""}. Solved
-          tasks are recorded for your course score.
+          tasks are recorded for your course score:{" "}
+          <Link to="/my-progress">see your points</Link>.
         </span>
       </Box>
     )

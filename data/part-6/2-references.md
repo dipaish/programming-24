@@ -1,5 +1,5 @@
 ---
-path: '/part-5/2-references'
+path: '/part-6/2-references'
 title: 'References'
 hidden: false
 ---
@@ -41,7 +41,7 @@ print(id(b))
 
 The reference, or the ID of the variable, is an integer, which can be thought of as the address in computer memory where the value of the variable is stored. If you execute the above code on your own computer, the result will likely be different, as your variables will point to different locations - the references will be different.
 
-The Python Tutor visualisation tool also shows references as arrows from the variable to the actual content, as we saw in the [previous section](/part-5/1-more-lists#visualising-code-containing-lists-within-lists). The tool "cheats" a bit when it comes to strings, however. It displays strings as if they are stored in the variables themselves:
+The Python Tutor visualisation tool also shows references as arrows from the variable to the actual content, as we saw in the [previous section](/part-6/1-more-lists#visualising-code-containing-lists-within-lists). The tool "cheats" a bit when it comes to strings, however. It displays strings as if they are stored in the variables themselves:
 
 <img src="5_2_2.png">
 

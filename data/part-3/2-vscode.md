@@ -1,5 +1,5 @@
 ---
-path: '/part-7/2-vscode'
+path: '/part-3/2-vscode'
 title: 'Integrating GitHub with VS Code'
 hidden: false
 ---
@@ -14,6 +14,12 @@ After this section
 - You will know how to **clone a GitHub repository**, make changes, and commit them back.
 - You will be able to use **GitHub Codespaces** as an alternative cloud-based development environment.
 - You will understand the differences between **local Git workflows** and **cloud-based workflows (Codespaces)**.
+
+</text-box>
+
+<text-box variant='hint' name='No VS Code yet?'>
+
+If you have not installed Visual Studio Code yet, follow the [installation guide in Part 5](/part-5/1-vscode), or use **Method 2: GitHub Codespaces** below, which gives you VS Code in the browser without installing anything.
 
 </text-box>
 

@@ -1,5 +1,5 @@
 ---
-path: '/part-3/3-more-loops'
+path: '/part-4/3-more-loops'
 title: 'More loops'
 hidden: false
 ---
