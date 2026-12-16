@@ -13,6 +13,17 @@ const courseSettings = {
   showExerciseDescriptionWhenNotLoggedIn: true,
   // Show the reference solutions of the in-browser practice tasks to students
   showPracticeSolutions: false,
+  // Recording practice-task scores (see docs/scores-setup.md).
+  // Leave apiKey empty to turn score recording off.
+  firebase: {
+    apiKey: "",
+    authDomain: "",
+    projectId: "",
+    appId: "",
+  },
+  // Microsoft Entra tenant ID (or domain, e.g. "laurea.fi") of the school, so
+  // that only school accounts can sign in. Leave empty to allow any account.
+  microsoftTenant: "",
   courseVariants: [
     // {
     //   tmcOrganization: "hbc",

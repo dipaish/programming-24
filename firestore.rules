@@ -1,0 +1,30 @@
+rules_version = '2';
+
+// Security rules for the practice-task scores (see docs/scores-setup.md).
+// Paste these into Firebase console > Firestore Database > Rules and press Publish.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Teachers who may read every student's results: use the email addresses
+    // the teachers sign in with, in lowercase.
+    function isTeacher() {
+      return request.auth != null
+        && request.auth.token.email != null
+        && request.auth.token.email.lower() in [
+          'teacher.one@laurea.fi',
+          'teacher.two@laurea.fi'
+        ];
+    }
+
+    match /results/{uid} {
+      // Students read and write only their own results
+      allow read: if request.auth != null && (request.auth.uid == uid || isTeacher());
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'email', 'updatedAt', 'tasks'])
+        && request.resource.data.tasks is map
+        && request.resource.data.tasks.size() <= 200;
+      allow delete: if isTeacher();
+    }
+  }
+}

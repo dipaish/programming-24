@@ -6,6 +6,7 @@ import PracticeTask, { loadSaved } from "./PracticeTask"
 import { getRunner } from "./pythonRunner"
 import tasksByPart from "./tasks"
 import withSimpleErrorBoundary from "../../util/withSimpleErrorBoundary"
+import AccountNotice from "../../components/AccountNotice"
 
 const Intro = styled.section`
   margin: 0 0 2rem;
@@ -85,13 +86,20 @@ const PracticeTasks = ({ part }) => {
   const [status, setStatus] = useState("idle")
 
   useEffect(() => {
-    setSolvedIds(tasks.filter((t) => loadSaved(t.id).solved).map((t) => t.id))
+    const refresh = () =>
+      setSolvedIds(tasks.filter((t) => loadSaved(t.id).solved).map((t) => t.id))
+    refresh()
+    window.addEventListener("practice-progress-synced", refresh)
     const runner = getRunner()
     if (runner) {
       setStatus(runner.status)
-      return runner.subscribe(setStatus)
+      const unsubscribe = runner.subscribe(setStatus)
+      return () => {
+        unsubscribe()
+        window.removeEventListener("practice-progress-synced", refresh)
+      }
     }
-    return undefined
+    return () => window.removeEventListener("practice-progress-synced", refresh)
   }, [part]) // eslint-disable-line react-hooks/exhaustive-deps
 
   if (tasks.length === 0) {
@@ -138,6 +146,7 @@ const PracticeTasks = ({ part }) => {
           </Bar>
         </ProgressRow>
         <Status role="status">{statusText[status]}</Status>
+        <AccountNotice />
       </Intro>
       {tasks.map((task, i) => (
         <PracticeTask
