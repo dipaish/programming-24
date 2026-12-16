@@ -18,6 +18,7 @@ import "@fortawesome/fontawesome-svg-core/styles.css"
 
 import { config as fontAwesomeConfig } from "@fortawesome/fontawesome-svg-core"
 import Footer from "../components/Footer"
+import PythonPlayground from "../components/PythonPlayground"
 import {
   MEDIUM_SIDEBAR_WIDTH,
   LARGE_SIDEBAR_WIDTH,
@@ -146,13 +147,14 @@ class Layout extends React.Component {
                   toggleMobileMenu={this.toggleMobileMenu}
                   closeMobileMenu={this.closeMobileMenu}
                 />
-                <SidebarPush>
+                <SidebarPush className="sidebar-push">
                   <TopBar
                     mobileMenuOpen={this.state.mobileMenuOpen}
                     toggleMobileMenu={this.toggleMobileMenu}
                   />
                   <ContentArea>{children}</ContentArea>
                   <Footer />
+                  <PythonPlayground />
                 </SidebarPush>
               </Wrapper>
             )

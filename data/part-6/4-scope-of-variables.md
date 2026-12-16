@@ -262,7 +262,3 @@ A quiz to review the contents of this section:
 
 <quiz id="69694e01-4c47-5b9d-8a00-b0d96a477dc7"></quiz>
 -->
-
-Please respond to a quick questionnaire on this week's materials.
-
-<quiz id="9662ad5e-7c21-52be-b107-44a017a27144"></quiz>

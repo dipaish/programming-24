@@ -284,3 +284,46 @@ code {
     scroll-behavior: auto !important;
   }
 }
+
+/* ---------- Python playground ---------- */
+.gatsby-highlight[data-language="python"] {
+  position: relative;
+}
+
+.try-in-playground {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  padding: 0.3rem 0.75rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-primary-strong);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  opacity: 0.85;
+  transition: opacity 0.15s, background-color 0.15s;
+}
+
+.try-in-playground:hover,
+.try-in-playground:focus-visible {
+  opacity: 1;
+  background: var(--color-primary-soft);
+}
+
+/* Keep the material visible next to the open panel on wide screens */
+@media only screen and (min-width: 1200px) {
+  .sidebar-push {
+    transition: margin-right 0.25s ease;
+  }
+  body.playground-open .sidebar-push {
+    margin-right: 30rem;
+  }
+}
+
+/* Room for the floating Python button at the end of the page */
+.content-area {
+  padding-bottom: 6rem !important;
+}
