@@ -88,10 +88,11 @@ const PagesInThisSection = ({ style, t }) => (
       const sectionPages = value.all
         .filter((o) => o.path.startsWith(`${sectionPath}/`))
         .sort((a, b) => {
-          a = a.path.toLowerCase()
-          b = b.path.toLowerCase()
-
-          return a > b ? 1 : b > a ? -1 : 0
+          // Numeric order, so that "10-..." comes after "9-..."
+          return a.path.localeCompare(b.path, undefined, {
+            numeric: true,
+            sensitivity: "base",
+          })
         })
 
       return (

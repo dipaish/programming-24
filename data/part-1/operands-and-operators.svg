@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 220" width="560" height="220" role="img" aria-labelledby="t d">
+  <title id="t">Operands and operators</title>
+  <desc id="d">In the calculation price * 3 + shipping, price, 3 and shipping are operands, and * and + are operators.</desc>
+  <style>
+    .code { font: 600 30px "Roboto Mono", Menlo, Consolas, monospace; }
+    .label { font: 600 17px system-ui, -apple-system, "Segoe UI", sans-serif; }
+    .operand { fill: #e8edff; stroke: #2b4bcc; stroke-width: 2; }
+    .operator { fill: #fdecea; stroke: #b4342a; stroke-width: 2; }
+    .line-operand { stroke: #2b4bcc; stroke-width: 2; }
+    .line-operator { stroke: #b4342a; stroke-width: 2; stroke-dasharray: 5 4; }
+  </style>
+  <rect width="560" height="220" rx="14" fill="#ffffff"/>
+
+  <!-- operands (solid boxes) -->
+  <rect class="operand" x="30" y="80" width="120" height="56" rx="10"/>
+  <text class="code" x="90" y="118" text-anchor="middle" fill="#1d358f">price</text>
+  <rect class="operand" x="222" y="80" width="56" height="56" rx="10"/>
+  <text class="code" x="250" y="118" text-anchor="middle" fill="#1d358f">3</text>
+  <rect class="operand" x="350" y="80" width="180" height="56" rx="10"/>
+  <text class="code" x="440" y="118" text-anchor="middle" fill="#1d358f">shipping</text>
+
+  <!-- operators (dashed lines, circles) -->
+  <circle class="operator" cx="186" cy="108" r="22"/>
+  <text class="code" x="186" y="119" text-anchor="middle" fill="#8f2219">*</text>
+  <circle class="operator" cx="314" cy="108" r="22"/>
+  <text class="code" x="314" y="119" text-anchor="middle" fill="#8f2219">+</text>
+
+  <!-- labels above: operands -->
+  <text class="label" x="280" y="34" text-anchor="middle" fill="#1d358f">operands (the values)</text>
+  <line class="line-operand" x1="230" y1="44" x2="90" y2="78"/>
+  <line class="line-operand" x1="270" y1="44" x2="250" y2="78"/>
+  <line class="line-operand" x1="320" y1="44" x2="440" y2="78"/>
+
+  <!-- labels below: operators -->
+  <text class="label" x="250" y="200" text-anchor="middle" fill="#8f2219">operators (what to do)</text>
+  <line class="line-operator" x1="230" y1="182" x2="186" y2="132"/>
+  <line class="line-operator" x1="270" y1="182" x2="314" y2="132"/>
+</svg>

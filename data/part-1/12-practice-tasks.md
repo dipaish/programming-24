@@ -1,12 +1,12 @@
 ---
-path: '/part-2/5-practice-tasks'
+path: '/part-1/12-practice-tasks'
 title: 'Practice tasks'
 hidden: false
 ---
 
 <text-box variant='learningObjectives' name='About these tasks'>
 
-These tasks let you practise what you learnt in Part 2: `else` and `elif`, combining conditions and simple loops.
+These tasks let you practise what you learnt in Part 1: printing, reading input, variables, arithmetic and conditional statements.
 
 - Solve them **right here in your browser**: Python runs on this page, so you do not need to install anything.
 - Or solve them in your **GitHub Codespace** and paste your code back here to check it.
@@ -14,4 +14,4 @@ These tasks let you practise what you learnt in Part 2: `else` and `elif`, combi
 
 </text-box>
 
-<practice-tasks part="2"></practice-tasks>
+<practice-tasks part="1"></practice-tasks>

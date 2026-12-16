@@ -45,7 +45,7 @@
   ],
   "license": "Apache-2.0",
   "scripts": {
-    "build": "gatsby build --prefix-paths",
+    "build": "gatsby clean && gatsby build --prefix-paths",
     "develop": "gatsby develop",
     "serve": "gatsby serve --prefix-paths",
     "clean": "gatsby clean",

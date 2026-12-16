@@ -239,11 +239,11 @@ while number == limit:
 
 Print statement debugging was mentioned a few times in the [previous part](/part-2) of the course. The programs you are asked to write will become more and more complex as the course advances. The amount of debugging you will have to do will likely increase accordingly. Common causes for bugs lie in the conditions that terminate loops; they may work correctly for some inputs and fail for others, and it is not always obvious why that is.
 
-That is why it is high time you included print statement debugging in your programming practices, if you haven't done so already. You can find debugging instructions in the [first](/part-2/1-programming-terminology) and the [fourth](/part-2/4-simple-loops) section of the previous part.
+That is why it is high time you included print statement debugging in your programming practices, if you haven't done so already. You can find debugging instructions in the [Debugging](/part-2/2-debugging) and [While loops](/part-2/5-while-loops) sections of the previous part.
 
 Besides print statements, there are many other tools that can be used for debugging. One of these is the [visualisation tool](http://www.pythontutor.com/visualize.html#mode=edit) on the [Python Tutor](http://www.pythontutor.com/) website. The tool allows you to execute your code line by line, and also shows you the values stored in variables at each step.
 
-The slightly broken code from the debugging example in the [previous section](/part-2/4-simple-loops) is visualised with Python Tutor in the following image:
+The following image shows Python Tutor running a slightly broken PIN code program:
 
 <img src="3_1_3.png">
 
@@ -257,7 +257,7 @@ The visualisation tool and debugging print statements are both great ways for a 
 
 ## Building strings
 
-In the very [first week of the course](/part-1/2-information-from-the-user) we learnt that it is possible to "build" strings out of shorter strings with the `+` operator. For example, this is valid Python code:
+In the very [first week of the course](/part-1/7-variables) we learnt that it is possible to "build" strings out of shorter strings with the `+` operator. For example, this is valid Python code:
 
 ```python
 words = "pride"

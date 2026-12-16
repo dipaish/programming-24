@@ -8,15 +8,17 @@ The material is adapted from the University of Helsinki [Python Programming MOOC
 
 | Part | Topic | Practice tasks |
 | ---- | ----- | -------------- |
-| 1 | Getting started: printing, input, variables, arithmetic, conditionals | in the browser |
-| 2 | Programming terminology, conditions, loops | in the browser |
+| 1 | Introduction, coding with AI tools, getting started, syntax, output, comments, variables, data types, input, operators, if statements | in the browser |
+| 2 | Expressions and functions, debugging, if-elif-else, logical operators, while loops | in the browser |
 | 3 | Version control: Git, VS Code, Copilot | a checklist |
 | 4 | Loops with conditions, strings, more loops, functions | in the browser |
 | 5 | VS Code, print formatting, lists, definite iteration | in the browser |
 | 6 | More lists, dictionaries, tuples | in the browser |
 | 7 | Files, errors and handling them | in the browser |
 
-Each part is a folder `data/part-N/`. Its `index.md` is the part's front page and every other `.md` file is a section. The pages are sorted by file name, so the number at the start of a file name sets its place.
+Each part is a folder `data/part-N/`. Its `index.md` is the part's front page and every other `.md` file is a section. The sections are sorted by the number at the start of their path (`/part-1/10-operators` comes after `/part-1/9-user-input`).
+
+When a page moves to a new address, add the old address to `movedPages` in `gatsby-node.js`. The old address then forwards to the new one, so bookmarks and links keep working.
 
 ## Running locally
 
