@@ -229,11 +229,11 @@ async function syncProgress() {
     }
   })
   // Always refresh the profile (name, GitHub username) and add missing tasks
-  await fs.setDoc(
-    ref,
-    { ...profileFields(fs), tasks: missing },
-    { merge: true },
-  )
+  // (an empty map in a merge would replace all saved tasks, so the tasks
+  // field is only sent when there is something to add)
+  const update = { ...profileFields(fs) }
+  if (!snap.exists() || Object.keys(missing).length > 0) update.tasks = missing
+  await fs.setDoc(ref, update, { merge: true })
 
   let changed = false
   Object.entries(remote).forEach(([id, value]) => {
