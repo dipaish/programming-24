@@ -2,7 +2,6 @@ import React from "react"
 import Helmet from "react-helmet"
 import Layout from "../templates/Layout"
 import Container from "../components/Container"
-import { withLoginStateContext } from "../contexes/LoginStateContext"
 
 const Credits = () => (
   <Layout>
@@ -81,4 +80,4 @@ const Credits = () => (
   </Layout>
 )
 
-export default withLoginStateContext(Credits)
+export default Credits

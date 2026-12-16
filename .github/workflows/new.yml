@@ -23,11 +23,11 @@ jobs:
       - name: Checkout 🛎️
         uses: actions/checkout@v7
 
-      # The site uses Gatsby 3, which needs Node 16 for the build itself.
-      - name: Use Node 16
+      # Node version comes from .nvmrc (Node 24 LTS, the newest Gatsby 5 supports).
+      - name: Use Node from .nvmrc
         uses: actions/setup-node@v7
         with:
-          node-version: '16.x'
+          node-version-file: .nvmrc
           cache: npm
 
       - name: Install and Build
@@ -36,7 +36,8 @@ jobs:
           # Without it the site builds with score recording turned off.
           GATSBY_FIREBASE_API_KEY: ${{ secrets.GATSBY_FIREBASE_API_KEY }}
         run: |
-          npm ci --legacy-peer-deps
+          npm ci
+          npm run check-tasks
           npm run build
 
       - name: Deploy 🚀

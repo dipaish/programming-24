@@ -26,7 +26,7 @@ i18n.use(initReactI18next).init({
   ns: ["common", "user", "points-balloon"],
   defaultNS: "common",
   react: {
-    wait: true,
+    useSuspense: false,
   },
   lng: CourseSettings.language,
 })

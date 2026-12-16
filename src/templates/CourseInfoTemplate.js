@@ -9,7 +9,6 @@ import Layout from "./Layout"
 import getNamedPartials from "../partials"
 
 import "./remark.css"
-import { LoginStateContextProvider } from "../contexes/LoginStateContext"
 import Container from "../components/Container"
 import Banner from "../components/Banner"
 import PagesContext from "../contexes/PagesContext"
@@ -22,7 +21,6 @@ export default class CourseInfoTemplate extends React.Component {
     const { frontmatter, htmlAst } = data.page
     const allPages = data.allPages.edges.map((o) => {
       const res = o.node?.frontmatter
-      res.exercises = o.node?.moocfiExercises
       return res
     })
     const partials = getNamedPartials()
@@ -44,19 +42,17 @@ export default class CourseInfoTemplate extends React.Component {
             current: { frontmatter: frontmatter, filePath: filePath },
           }}
         >
-          <LoginStateContextProvider>
-            <Layout>
-              <Fragment>
-                {frontmatter.banner && <Banner />}
-                <Container>
-                  <ContentWrapper>
-                    <h1>{frontmatter.title}</h1>
-                    {renderAst(htmlAst)}
-                  </ContentWrapper>
-                </Container>
-              </Fragment>
-            </Layout>
-          </LoginStateContextProvider>
+          <Layout>
+            <Fragment>
+              {frontmatter.banner && <Banner />}
+              <Container>
+                <ContentWrapper>
+                  <h1>{frontmatter.title}</h1>
+                  {renderAst(htmlAst)}
+                </ContentWrapper>
+              </Container>
+            </Fragment>
+          </Layout>
         </PagesContext.Provider>
       </Fragment>
     )
@@ -64,8 +60,8 @@ export default class CourseInfoTemplate extends React.Component {
 }
 
 export const pageQuery = graphql`
-  query ($path: String!) {
-    page: markdownRemark(frontmatter: { path: { eq: $path } }) {
+  query ($pagePath: String!) {
+    page: markdownRemark(frontmatter: { path: { eq: $pagePath } }) {
       htmlAst
       html
       frontmatter {
@@ -83,11 +79,6 @@ export const pageQuery = graphql`
             title
             overview
             hidden
-          }
-          moocfiExercises {
-            id
-            type
-            parentPagePath
           }
         }
       }

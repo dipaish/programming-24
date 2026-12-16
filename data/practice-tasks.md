@@ -13,8 +13,8 @@ Your code and progress are saved in the browser you use, so you can come back to
 
 - [Part 1: Practice tasks](/part-1/6-practice-tasks): printing, input, variables, arithmetic, `if`
 - [Part 2: Practice tasks](/part-2/5-practice-tasks): `elif`, combined conditions, `while` loops
-- [Part 3: Practice tasks](/part-3/5-practice-tasks): strings, nested loops, functions
-- [Part 4: Practice tasks](/part-4/7-practice-tasks): return values, lists, `for` loops, f-strings
-- [Part 5: Practice tasks](/part-5/5-practice-tasks): lists of lists, dictionaries, tuples
-- [Part 6: Practice tasks](/part-6/5-practice-tasks): files and error handling
-- [Part 7: Practice tasks](/part-7/4-practice-tasks): version control with Git and GitHub
+- [Part 3: Checklist](/part-3/4-practice-tasks): version control with Git and GitHub
+- [Part 4: Practice tasks](/part-4/5-practice-tasks): strings, nested loops, functions
+- [Part 5: Practice tasks](/part-5/7-practice-tasks): return values, lists, `for` loops, f-strings
+- [Part 6: Practice tasks](/part-6/5-practice-tasks): lists of lists, dictionaries, tuples
+- [Part 7: Practice tasks](/part-7/5-practice-tasks): files and error handling

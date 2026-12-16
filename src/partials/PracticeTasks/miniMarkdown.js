@@ -41,7 +41,7 @@ export function renderMarkdown(text) {
 // between double asterisks, e.g. "What is your name? **Paul**".
 export function renderTranscript(text) {
   return escapeHtml(text.replace(/^\n+|\n+$/g, "")).replace(
-    /\*\*([^*]*)\*\*/g,
+    /\*\*([^*\n]+)\*\*/g,
     '<strong class="typed">$1</strong>',
   )
 }

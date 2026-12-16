@@ -1,223 +1,212 @@
-// Practice tasks for Part 5. See tasks/README.md for the format.
+// Practice tasks for Part 4. See tasks/README.md for the format.
 const tasks = [
   {
-    id: "p5-row-sums",
-    title: "Row sums",
+    id: "p5-mean",
+    title: "Mean of three",
     difficulty: "easy",
     description: `
-Write a function \`row_sums(matrix)\` which takes a two-dimensional list (a list of lists of integers) and returns a list containing the sum of each row.`,
+Write a function \`mean(a, b, c)\` which **returns** the mean (average) of its three arguments.`,
     examples: [
-      `>>> print(row_sums([[1, 2, 3], [4, 5, 6]]))
-[6, 15]`,
+      `>>> print(mean(1, 2, 3))
+2.0
+>>> print(mean(5, 10, 0))
+5.0`,
     ],
-    starter: `def row_sums(matrix):
+    starter: `def mean(a, b, c):
     pass
-`,
-    tests: [
-      {
-        after: "print(row_sums([[1, 2, 3], [4, 5, 6]]))",
-        exact: true,
-        expect: ["[6, 15]"],
-      },
-      {
-        after: "print(row_sums([[10], [], [-1, 1]]))",
-        exact: true,
-        expect: ["[10, 0, 0]"],
-      },
-    ],
-    solution: `def row_sums(matrix):
-    sums = []
-    for row in matrix:
-        sums.append(sum(row))
-    return sums`,
-  },
-  {
-    id: "p5-double-in-place",
-    title: "Double the items",
-    difficulty: "medium",
-    description: `
-Write a function \`double_items(numbers)\` which doubles every item in the list it is given. The function **modifies the original list** and does not return anything.`,
-    examples: [
-      `>>> values = [1, 5, 10]
->>> double_items(values)
->>> print(values)
-[2, 10, 20]`,
-    ],
-    starter: `def double_items(numbers):
-    pass
-`,
-    tests: [
-      {
-        name: "the original list changes",
-        after: "values = [1, 5, 10]\ndouble_items(values)\nprint(values)",
-        exact: true,
-        expect: ["[2, 10, 20]"],
-      },
-      {
-        name: "nothing is returned",
-        after: "values = [3]\nprint(double_items(values))\nprint(values)",
-        exact: true,
-        expect: ["None", "[6]"],
-      },
-    ],
-    hint: "Loop over the indexes: `for i in range(len(numbers)):` and assign `numbers[i] = ...`. Creating a new list does not change the original one.",
-    solution: `def double_items(numbers):
-    for i in range(len(numbers)):
-        numbers[i] *= 2`,
-  },
-  {
-    id: "p5-word-count",
-    title: "Word counts",
-    difficulty: "medium",
-    description: `
-Write a function \`count_words(text)\` which returns a dictionary. The keys are the words of the text in lowercase and the values tell how many times each word appears.`,
-    examples: [
-      `>>> print(count_words("the cat and the hat"))
-{'the': 2, 'cat': 1, 'and': 1, 'hat': 1}`,
-    ],
-    starter: `def count_words(text):
-    pass
-`,
-    tests: [
-      {
-        after: 'print(count_words("the cat and the hat"))',
-        exact: true,
-        expect: ["{'the': 2, 'cat': 1, 'and': 1, 'hat': 1}"],
-      },
-      {
-        after: 'print(count_words("Yes yes YES no"))',
-        exact: true,
-        expect: ["{'yes': 3, 'no': 1}"],
-      },
-      { after: 'print(count_words(""))', exact: true, expect: ["{}"] },
-    ],
-    hint: "Check `if word in counts:` before increasing a count; otherwise set it to 1.",
-    solution: `def count_words(text):
-    counts = {}
-    for word in text.lower().split():
-        if word in counts:
-            counts[word] += 1
-        else:
-            counts[word] = 1
-    return counts`,
-  },
-  {
-    id: "p5-phone-book",
-    title: "Phone book",
-    difficulty: "medium",
-    description: `
-Write a phone book program which keeps the names and numbers in a dictionary. The program repeatedly asks for a command:
 
-- \`1\` adds a name and a number
-- \`2\` searches for a number by name (prints \`unknown\` if the name is not in the phone book)
-- \`3\` quits and prints \`Bye!\``,
-    examples: [
-      `Command (1 add, 2 search, 3 quit): **1**
-Name: **Pia**
-Number: **040-1234**
-Command (1 add, 2 search, 3 quit): **2**
-Name: **Pia**
-040-1234
-Command (1 add, 2 search, 3 quit): **2**
-Name: **Leo**
-unknown
-Command (1 add, 2 search, 3 quit): **3**
-Bye!`,
+if __name__ == "__main__":
+    print(mean(1, 2, 3))
+`,
+    tests: [
+      { after: "print(mean(1, 2, 3))", exact: true, expect: ["2.0"] },
+      { after: "print(mean(5, 10, 0))", exact: true, expect: ["5.0"] },
+      { after: "print(mean(3, 6, 9))", exact: true, expect: ["6.0"] },
     ],
-    starter: `phone_book = {}
+    hint: "The function should use `return`, not `print`.",
+    solution: `def mean(a, b, c):
+    return (a + b + c) / 3`,
+  },
+  {
+    id: "p5-list-stats",
+    title: "List statistics",
+    difficulty: "medium",
+    description: `
+Write a program which asks the user for integers until they type \`0\`. The numbers are stored in a list. Finally the program prints the list, the list in ascending order, and the sum of the numbers.`,
+    examples: [
+      `Number: **5**
+Number: **2**
+Number: **9**
+Number: **0**
+Numbers: [5, 2, 9]
+Sorted: [2, 5, 9]
+Sum: 16`,
+    ],
+    starter: `numbers = []
 `,
     tests: [
       {
-        input: ["1", "Pia", "040-1234", "2", "Pia", "2", "Leo", "3"],
+        input: ["5", "2", "9", "0"],
         exact: true,
-        expect: ["040-1234", "unknown", "Bye!"],
+        expect: ["Numbers: [5, 2, 9]", "Sorted: [2, 5, 9]", "Sum: 16"],
       },
       {
-        name: "adding the same name again replaces the number",
-        input: ["1", "Ann", "111", "1", "Ann", "222", "2", "Ann", "3"],
+        input: ["0"],
         exact: true,
-        expect: ["222", "Bye!"],
+        expect: ["Numbers: []", "Sorted: []", "Sum: 0"],
       },
     ],
-    solution: `phone_book = {}
+    hint: "Use `append` to add items to the list, `sorted(numbers)` to get a sorted copy and `sum(numbers)` for the sum.",
+    solution: `numbers = []
 while True:
-    command = input("Command (1 add, 2 search, 3 quit): ")
-    if command == "1":
-        name = input("Name: ")
-        number = input("Number: ")
-        phone_book[name] = number
-    elif command == "2":
-        name = input("Name: ")
-        if name in phone_book:
-            print(phone_book[name])
-        else:
-            print("unknown")
-    elif command == "3":
-        print("Bye!")
-        break`,
+    number = int(input("Number: "))
+    if number == 0:
+        break
+    numbers.append(number)
+print(f"Numbers: {numbers}")
+print(f"Sorted: {sorted(numbers)}")
+print(f"Sum: {sum(numbers)}")`,
   },
   {
-    id: "p5-min-max",
-    title: "Smallest and largest",
+    id: "p5-sum-of-evens",
+    title: "Sum of even numbers",
     difficulty: "easy",
     description: `
-Write a function \`min_max(numbers)\` which returns a **tuple** containing the smallest and the largest item of a list.`,
+Write a function \`sum_of_evens(numbers)\` which takes a list of integers and returns the sum of the even numbers in it. Use a \`for\` loop.`,
     examples: [
-      `>>> print(min_max([4, -2, 9, 0]))
-(-2, 9)`,
+      `>>> print(sum_of_evens([1, 2, 3, 4, 10]))
+16`,
     ],
-    starter: `def min_max(numbers):
+    starter: `def sum_of_evens(numbers):
     pass
 `,
     tests: [
       {
-        after: "print(min_max([4, -2, 9, 0]))",
+        after: "print(sum_of_evens([1, 2, 3, 4, 10]))",
         exact: true,
-        expect: ["(-2, 9)"],
+        expect: ["16"],
       },
-      { after: "print(min_max([7]))", exact: true, expect: ["(7, 7)"] },
-      {
-        after: "print(type(min_max([1, 2])).__name__)",
-        exact: true,
-        expect: ["tuple"],
-        name: "returns a tuple",
-      },
+      { after: "print(sum_of_evens([1, 3, 5]))", exact: true, expect: ["0"] },
+      { after: "print(sum_of_evens([]))", exact: true, expect: ["0"] },
+      { after: "print(sum_of_evens([-2, 8]))", exact: true, expect: ["6"] },
     ],
-    solution: `def min_max(numbers):
-    return (min(numbers), max(numbers))`,
+    requires: [
+      { pattern: "\\bfor\\b", message: "Use a for loop in this task." },
+    ],
+    solution: `def sum_of_evens(numbers):
+    total = 0
+    for number in numbers:
+        if number % 2 == 0:
+            total += number
+    return total`,
   },
   {
-    id: "p5-invert",
-    title: "Invert a dictionary",
+    id: "p5-receipt",
+    title: "Receipt",
+    difficulty: "medium",
+    description: `
+Write a function \`print_receipt(items)\` which takes a list of \`[name, price]\` pairs and prints a receipt. Each product name is printed left-aligned in a column of 12 characters and the price right-aligned in a column of 8 characters with two decimals. Finally the total is printed in the same format.`,
+    examples: [
+      `>>> print_receipt([["Coffee", 3.5], ["Sandwich", 6.9]])
+Coffee          3.50
+Sandwich        6.90
+TOTAL          10.40`,
+    ],
+    starter: `def print_receipt(items):
+    pass
+`,
+    tests: [
+      {
+        after: 'print_receipt([["Coffee", 3.5], ["Sandwich", 6.9]])',
+        exact: true,
+        expect: [
+          "Coffee          3.50",
+          "Sandwich        6.90",
+          "TOTAL          10.40",
+        ],
+      },
+      {
+        after: 'print_receipt([["Tea", 2]])',
+        exact: true,
+        expect: ["Tea             2.00", "TOTAL           2.00"],
+      },
+    ],
+    hint: 'f-strings can align values: `f"{name:<12}{price:>8.2f}"`.',
+    solution: `def print_receipt(items):
+    total = 0
+    for name, price in items:
+        print(f"{name:<12}{price:>8.2f}")
+        total += price
+    print(f"{'TOTAL':<12}{total:>8.2f}")`,
+  },
+  {
+    id: "p5-palindrome",
+    title: "Palindromes",
+    difficulty: "medium",
+    description: `
+A palindrome is a word which reads the same backwards and forwards, such as _level_ or _kayak_.
+
+Write a function \`is_palindrome(word)\` which returns \`True\` if the word is a palindrome and \`False\` otherwise. Upper and lower case letters are treated as equal.`,
+    examples: [
+      `>>> print(is_palindrome("Level"))
+True
+>>> print(is_palindrome("python"))
+False`,
+    ],
+    starter: `def is_palindrome(word):
+    pass
+`,
+    tests: [
+      { after: 'print(is_palindrome("Level"))', exact: true, expect: ["True"] },
+      { after: 'print(is_palindrome("kayak"))', exact: true, expect: ["True"] },
+      {
+        after: 'print(is_palindrome("python"))',
+        exact: true,
+        expect: ["False"],
+      },
+      { after: 'print(is_palindrome("a"))', exact: true, expect: ["True"] },
+    ],
+    hint: "The slice `word[::-1]` gives the word reversed, and `word.lower()` converts it to lowercase.",
+    solution: `def is_palindrome(word):
+    word = word.lower()
+    return word == word[::-1]`,
+  },
+  {
+    id: "p5-long-words",
+    title: "Long words",
     difficulty: "challenge",
     description: `
-Write a function \`invert(dictionary)\` which returns a **new** dictionary where the keys and values have swapped places. The original dictionary must not change. You can assume all values are different.`,
+Write a function \`long_words(sentence, length)\` which returns a list of the words in the sentence that are longer than the given length. The words keep their original order. You can assume words are separated by single spaces and there is no punctuation.`,
     examples: [
-      `>>> codes = {"FI": "Finland", "SE": "Sweden"}
->>> print(invert(codes))
-{'Finland': 'FI', 'Sweden': 'SE'}`,
+      `>>> print(long_words("the quick brown fox jumps", 3))
+['quick', 'brown', 'jumps']`,
     ],
-    starter: `def invert(dictionary):
+    starter: `def long_words(sentence, length):
     pass
 `,
     tests: [
       {
-        after:
-          'codes = {"FI": "Finland", "SE": "Sweden"}\nprint(invert(codes))',
+        after: 'print(long_words("the quick brown fox jumps", 3))',
         exact: true,
-        expect: ["{'Finland': 'FI', 'Sweden': 'SE'}"],
+        expect: ["['quick', 'brown', 'jumps']"],
       },
       {
-        name: "the original stays the same",
-        after: 'd = {1: "one"}\ninvert(d)\nprint(d)',
+        after: 'print(long_words("a bb ccc", 5))',
         exact: true,
-        expect: ["{1: 'one'}"],
+        expect: ["[]"],
+      },
+      {
+        after: 'print(long_words("programming is fun", 1))',
+        exact: true,
+        expect: ["['programming', 'is', 'fun']"],
       },
     ],
-    solution: `def invert(dictionary):
-    result = {}
-    for key, value in dictionary.items():
-        result[value] = key
+    hint: "`sentence.split()` gives a list of the words.",
+    solution: `def long_words(sentence, length):
+    result = []
+    for word in sentence.split():
+        if len(word) > length:
+            result.append(word)
     return result`,
   },
 ]

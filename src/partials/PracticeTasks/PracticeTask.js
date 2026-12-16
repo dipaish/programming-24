@@ -18,15 +18,9 @@ import { renderMarkdown, renderTranscript } from "./miniMarkdown"
 import CourseSettings from "../../../course-settings"
 import { recordSolved } from "../../services/scores"
 
-const STORAGE_PREFIX = "practice-task:"
+import { STORAGE_PREFIX, loadSaved } from "./savedTasks"
 
-export const loadSaved = (id) => {
-  try {
-    return JSON.parse(window.localStorage.getItem(STORAGE_PREFIX + id)) || {}
-  } catch (e) {
-    return {}
-  }
-}
+export { loadSaved }
 
 const save = (id, data) => {
   try {

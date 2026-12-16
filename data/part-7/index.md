@@ -1,6 +1,6 @@
 ---
 path: '/part-7'
-title: 'Part 7 - Version Control'
+title: 'Part 7'
 overview: true
 hidden: false
 ---

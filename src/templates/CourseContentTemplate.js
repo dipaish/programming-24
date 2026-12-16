@@ -11,9 +11,6 @@ import getNamedPartials from "../partials"
 import CoursePageFooter from "../components/CoursePageFooter"
 import "./remark.css"
 import PagesContext from "../contexes/PagesContext"
-import LoginStateContext, {
-  LoginStateContextProvider,
-} from "../contexes/LoginStateContext"
 import Container from "../components/Container"
 
 import { capitalizeFirstLetter } from "../util/strings"
@@ -49,8 +46,6 @@ const UpLink = styled(Link)`
 `
 
 export default class CourseContentTemplate extends React.Component {
-  static contextType = LoginStateContext
-
   async componentDidMount() {
     if (typeof window !== "undefined" && window.location.hash) {
       const selector = window.location.hash
@@ -97,24 +92,22 @@ export default class CourseContentTemplate extends React.Component {
             current: { frontmatter: frontmatter, filePath: filePath },
           }}
         >
-          <LoginStateContextProvider>
-            <Layout>
-              <Fragment>
-                <Container>
-                  <ContentWrapper>
-                    <UpLink to={parentSectionPath}>
-                      <StyledIcon icon={icon} aria-hidden="true" />
-                      {parentSectionName}
-                    </UpLink>
-                    <h1>{frontmatter.title}</h1>
-                    {renderAst(htmlAst)}
-                    <EndOfSubSection />
-                  </ContentWrapper>
-                </Container>
-                <CoursePageFooter />
-              </Fragment>
-            </Layout>
-          </LoginStateContextProvider>
+          <Layout>
+            <Fragment>
+              <Container>
+                <ContentWrapper>
+                  <UpLink to={parentSectionPath}>
+                    <StyledIcon icon={icon} aria-hidden="true" />
+                    {parentSectionName}
+                  </UpLink>
+                  <h1>{frontmatter.title}</h1>
+                  {renderAst(htmlAst)}
+                  <EndOfSubSection />
+                </ContentWrapper>
+              </Container>
+              <CoursePageFooter />
+            </Fragment>
+          </Layout>
         </PagesContext.Provider>
       </Fragment>
     )
@@ -122,8 +115,8 @@ export default class CourseContentTemplate extends React.Component {
 }
 
 export const pageQuery = graphql`
-  query ($path: String!) {
-    page: markdownRemark(frontmatter: { path: { eq: $path } }) {
+  query ($pagePath: String!) {
+    page: markdownRemark(frontmatter: { path: { eq: $pagePath } }) {
       htmlAst
       html
       frontmatter {

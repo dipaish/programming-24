@@ -1,228 +1,224 @@
-// Practice tasks for Part 6. See tasks/README.md for the format.
-// "setup" code runs before each check, e.g. to create the files a task reads.
-const numbersFile = `with open("numbers.txt", "w") as f:
-    f.write("5\\n12\\n-3\\n8\\n")`
-
-const studentsFile = `with open("students.csv", "w") as f:
-    f.write("name;points\\nAnna;27\\nBen;34\\nCarla;19\\n")`
-
+// Practice tasks for Part 5. See tasks/README.md for the format.
 const tasks = [
   {
-    id: "p6-sum-file",
-    title: "Sum of a file",
+    id: "p6-row-sums",
+    title: "Row sums",
     difficulty: "easy",
     description: `
-The file \`numbers.txt\` contains one integer on each line. Write a function \`sum_of_file(filename)\` which reads the file and returns the sum of the numbers.
-
-When you press _Run_, an example \`numbers.txt\` file is created for you.`,
-    setup: numbersFile,
+Write a function \`row_sums(matrix)\` which takes a two-dimensional list (a list of lists of integers) and returns a list containing the sum of each row.`,
     examples: [
-      `>>> print(sum_of_file("numbers.txt"))
-22`,
+      `>>> print(row_sums([[1, 2, 3], [4, 5, 6]]))
+[6, 15]`,
     ],
-    starter: `def sum_of_file(filename):
-    pass
-
-if __name__ == "__main__":
-    print(sum_of_file("numbers.txt"))
-`,
-    tests: [
-      {
-        after: 'print(sum_of_file("numbers.txt"))',
-        exact: true,
-        expect: ["22"],
-      },
-      {
-        name: "works with another file",
-        setup: `with open("other.txt", "w") as f:\n    f.write("1\\n2\\n3\\n")`,
-        after: 'print(sum_of_file("other.txt"))',
-        exact: true,
-        expect: ["6"],
-      },
-    ],
-    hint: "Open the file with `with open(filename) as file:` and loop over its lines. Remember to convert each line with `int(...)`.",
-    solution: `def sum_of_file(filename):
-    total = 0
-    with open(filename) as file:
-        for line in file:
-            total += int(line)
-    return total`,
-  },
-  {
-    id: "p6-best-student",
-    title: "Best student",
-    difficulty: "medium",
-    description: `
-The file \`students.csv\` contains a header line and then one line for each student, in the format \`name;points\`. Write a function \`best_student(filename)\` which returns the name of the student with the most points.`,
-    setup: studentsFile,
-    examples: [
-      `>>> print(best_student("students.csv"))
-Ben`,
-    ],
-    starter: `def best_student(filename):
-    pass
-
-if __name__ == "__main__":
-    print(best_student("students.csv"))
-`,
-    tests: [
-      {
-        after: 'print(best_student("students.csv"))',
-        exact: true,
-        expect: ["Ben"],
-      },
-      {
-        setup: `with open("s.csv", "w") as f:\n    f.write("name;points\\nZoe;40\\nYan;12\\n")`,
-        after: 'print(best_student("s.csv"))',
-        exact: true,
-        expect: ["Zoe"],
-      },
-    ],
-    hint: 'Skip the header line. `line.strip().split(";")` splits a line into its parts.',
-    solution: `def best_student(filename):
-    best_name = None
-    best_points = None
-    with open(filename) as file:
-        for line in file:
-            parts = line.strip().split(";")
-            if parts[0] == "name":
-                continue
-            points = int(parts[1])
-            if best_points is None or points > best_points:
-                best_name = parts[0]
-                best_points = points
-    return best_name`,
-  },
-  {
-    id: "p6-write-shopping-list",
-    title: "Write a shopping list",
-    difficulty: "medium",
-    description: `
-Write a function \`write_list(filename, items)\` which writes each item of the list on its own line in the given file, numbered as in the example. If the file already exists, it is overwritten.`,
-    examples: [
-      `>>> write_list("shopping.txt", ["milk", "bread"])
-The file shopping.txt now contains:
-1. milk
-2. bread`,
-    ],
-    starter: `def write_list(filename, items):
+    starter: `def row_sums(matrix):
     pass
 `,
     tests: [
       {
-        after:
-          'write_list("shopping.txt", ["milk", "bread"])\nprint(open("shopping.txt").read())',
+        after: "print(row_sums([[1, 2, 3], [4, 5, 6]]))",
         exact: true,
-        expect: ["1. milk", "2. bread"],
+        expect: ["[6, 15]"],
       },
       {
-        name: "the old contents are replaced",
-        after:
-          'write_list("a.txt", ["x", "y", "z"])\nwrite_list("a.txt", ["only"])\nprint(open("a.txt").read())',
+        after: "print(row_sums([[10], [], [-1, 1]]))",
         exact: true,
-        expect: ["1. only"],
+        expect: ["[10, 0, 0]"],
       },
     ],
-    hint: 'Open the file in write mode: `open(filename, "w")`. Remember to add `\\n` at the end of each line.',
-    solution: `def write_list(filename, items):
-    with open(filename, "w") as file:
-        number = 1
-        for item in items:
-            file.write(f"{number}. {item}\\n")
-            number += 1`,
+    solution: `def row_sums(matrix):
+    sums = []
+    for row in matrix:
+        sums.append(sum(row))
+    return sums`,
   },
   {
-    id: "p6-read-integer",
-    title: "Ask until it's a number",
+    id: "p6-double-in-place",
+    title: "Double the items",
     difficulty: "medium",
     description: `
-Write a program which asks the user for an integer until the input really is an integer. After each invalid input it prints \`That was not an integer\`. Finally it prints the number multiplied by two.`,
+Write a function \`double_items(numbers)\` which doubles every item in the list it is given. The function **modifies the original list** and does not return anything.`,
     examples: [
-      `Integer: **five**
-That was not an integer
-Integer: **4.5**
-That was not an integer
-Integer: **5**
-Doubled: 10`,
+      `>>> values = [1, 5, 10]
+>>> double_items(values)
+>>> print(values)
+[2, 10, 20]`,
     ],
-    starter: ``,
+    starter: `def double_items(numbers):
+    pass
+`,
     tests: [
       {
-        input: ["five", "4.5", "5"],
+        name: "the original list changes",
+        after: "values = [1, 5, 10]\ndouble_items(values)\nprint(values)",
         exact: true,
-        expect: [
-          "That was not an integer",
-          "That was not an integer",
-          "Doubled: 10",
-        ],
+        expect: ["[2, 10, 20]"],
       },
-      { input: ["-7"], exact: true, expect: ["Doubled: -14"] },
+      {
+        name: "nothing is returned",
+        after: "values = [3]\nprint(double_items(values))\nprint(values)",
+        exact: true,
+        expect: ["None", "[6]"],
+      },
     ],
-    requires: [
-      { pattern: "\\btry\\s*:", message: "Use try and except in this task." },
-    ],
-    hint: '`int("five")` raises a `ValueError`. Catch it with `try:` ... `except ValueError:`.',
-    solution: `while True:
-    try:
-        number = int(input("Integer: "))
-        break
-    except ValueError:
-        print("That was not an integer")
-print(f"Doubled: {number * 2}")`,
+    hint: "Loop over the indexes: `for i in range(len(numbers)):` and assign `numbers[i] = ...`. Creating a new list does not change the original one.",
+    solution: `def double_items(numbers):
+    for i in range(len(numbers)):
+        numbers[i] *= 2`,
   },
   {
-    id: "p6-safe-average",
-    title: "Safe average",
+    id: "p6-word-count",
+    title: "Word counts",
+    difficulty: "medium",
+    description: `
+Write a function \`count_words(text)\` which returns a dictionary. The keys are the words of the text in lowercase and the values tell how many times each word appears.`,
+    examples: [
+      `>>> print(count_words("the cat and the hat"))
+{'the': 2, 'cat': 1, 'and': 1, 'hat': 1}`,
+    ],
+    starter: `def count_words(text):
+    pass
+`,
+    tests: [
+      {
+        after: 'print(count_words("the cat and the hat"))',
+        exact: true,
+        expect: ["{'the': 2, 'cat': 1, 'and': 1, 'hat': 1}"],
+      },
+      {
+        after: 'print(count_words("Yes yes YES no"))',
+        exact: true,
+        expect: ["{'yes': 3, 'no': 1}"],
+      },
+      { after: 'print(count_words(""))', exact: true, expect: ["{}"] },
+    ],
+    hint: "Check `if word in counts:` before increasing a count; otherwise set it to 1.",
+    solution: `def count_words(text):
+    counts = {}
+    for word in text.lower().split():
+        if word in counts:
+            counts[word] += 1
+        else:
+            counts[word] = 1
+    return counts`,
+  },
+  {
+    id: "p6-phone-book",
+    title: "Phone book",
+    difficulty: "medium",
+    description: `
+Write a phone book program which keeps the names and numbers in a dictionary. The program repeatedly asks for a command:
+
+- \`1\` adds a name and a number
+- \`2\` searches for a number by name (prints \`unknown\` if the name is not in the phone book)
+- \`3\` quits and prints \`Bye!\``,
+    examples: [
+      `Command (1 add, 2 search, 3 quit): **1**
+Name: **Pia**
+Number: **040-1234**
+Command (1 add, 2 search, 3 quit): **2**
+Name: **Pia**
+040-1234
+Command (1 add, 2 search, 3 quit): **2**
+Name: **Leo**
+unknown
+Command (1 add, 2 search, 3 quit): **3**
+Bye!`,
+    ],
+    starter: `phone_book = {}
+`,
+    tests: [
+      {
+        input: ["1", "Pia", "040-1234", "2", "Pia", "2", "Leo", "3"],
+        exact: true,
+        expect: ["040-1234", "unknown", "Bye!"],
+      },
+      {
+        name: "adding the same name again replaces the number",
+        input: ["1", "Ann", "111", "1", "Ann", "222", "2", "Ann", "3"],
+        exact: true,
+        expect: ["222", "Bye!"],
+      },
+    ],
+    solution: `phone_book = {}
+while True:
+    command = input("Command (1 add, 2 search, 3 quit): ")
+    if command == "1":
+        name = input("Name: ")
+        number = input("Number: ")
+        phone_book[name] = number
+    elif command == "2":
+        name = input("Name: ")
+        if name in phone_book:
+            print(phone_book[name])
+        else:
+            print("unknown")
+    elif command == "3":
+        print("Bye!")
+        break`,
+  },
+  {
+    id: "p6-min-max",
+    title: "Smallest and largest",
+    difficulty: "easy",
+    description: `
+Write a function \`min_max(numbers)\` which returns a **tuple** containing the smallest and the largest item of a list.`,
+    examples: [
+      `>>> print(min_max([4, -2, 9, 0]))
+(-2, 9)`,
+    ],
+    starter: `def min_max(numbers):
+    pass
+`,
+    tests: [
+      {
+        after: "print(min_max([4, -2, 9, 0]))",
+        exact: true,
+        expect: ["(-2, 9)"],
+      },
+      { after: "print(min_max([7]))", exact: true, expect: ["(7, 7)"] },
+      {
+        after: "print(type(min_max([1, 2])).__name__)",
+        exact: true,
+        expect: ["tuple"],
+        name: "returns a tuple",
+      },
+    ],
+    solution: `def min_max(numbers):
+    return (min(numbers), max(numbers))`,
+  },
+  {
+    id: "p6-invert",
+    title: "Invert a dictionary",
     difficulty: "challenge",
     description: `
-Write a function \`average_of_file(filename)\` which returns the average of the integers in a file (one per line). The function must never crash:
-
-- if the file does not exist, it returns \`None\`
-- lines that are not integers are skipped
-- if there are no valid numbers, it returns \`0\``,
-    setup: `with open("data.txt", "w") as f:\n    f.write("10\\nabc\\n20\\n\\n30\\n")`,
+Write a function \`invert(dictionary)\` which returns a **new** dictionary where the keys and values have swapped places. The original dictionary must not change. You can assume all values are different.`,
     examples: [
-      `>>> print(average_of_file("data.txt"))
-20.0
->>> print(average_of_file("missing.txt"))
-None`,
+      `>>> codes = {"FI": "Finland", "SE": "Sweden"}
+>>> print(invert(codes))
+{'Finland': 'FI', 'Sweden': 'SE'}`,
     ],
-    starter: `def average_of_file(filename):
+    starter: `def invert(dictionary):
     pass
 `,
     tests: [
       {
-        after: 'print(average_of_file("data.txt"))',
+        after:
+          'codes = {"FI": "Finland", "SE": "Sweden"}\nprint(invert(codes))',
         exact: true,
-        expect: ["20.0"],
+        expect: ["{'Finland': 'FI', 'Sweden': 'SE'}"],
       },
       {
-        after: 'print(average_of_file("missing.txt"))',
+        name: "the original stays the same",
+        after: 'd = {1: "one"}\ninvert(d)\nprint(d)',
         exact: true,
-        expect: ["None"],
-      },
-      {
-        setup: `with open("bad.txt", "w") as f:\n    f.write("x\\ny\\n")`,
-        after: 'print(average_of_file("bad.txt"))',
-        exact: true,
-        expect: ["0"],
+        expect: ["{1: 'one'}"],
       },
     ],
-    hint: "Catch `FileNotFoundError` when opening the file, and `ValueError` when converting a line.",
-    solution: `def average_of_file(filename):
-    numbers = []
-    try:
-        with open(filename) as file:
-            for line in file:
-                try:
-                    numbers.append(int(line))
-                except ValueError:
-                    pass
-    except FileNotFoundError:
-        return None
-    if len(numbers) == 0:
-        return 0
-    return sum(numbers) / len(numbers)`,
+    solution: `def invert(dictionary):
+    result = {}
+    for key, value in dictionary.items():
+        result[value] = key
+    return result`,
   },
 ]
 

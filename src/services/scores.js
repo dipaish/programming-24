@@ -11,6 +11,8 @@
 // see docs/scores-setup.md. Firebase is loaded from Google's CDN only when
 // the feature is on, so it adds nothing to the site when it is off.
 import CourseSettings from "../../course-settings"
+import { taskById, withCurrentIds } from "../partials/PracticeTasks/tasks"
+import { migrateSavedIds } from "../partials/PracticeTasks/savedTasks"
 
 const FIREBASE_VERSION = "11.10.0"
 const CDN = `https://www.gstatic.com/firebasejs/${FIREBASE_VERSION}`
@@ -194,6 +196,7 @@ export async function recordSolved({ taskId, part, code }) {
 }
 
 const readLocal = () => {
+  migrateSavedIds()
   const out = {}
   for (let i = 0; i < window.localStorage.length; i++) {
     const key = window.localStorage.key(i)
@@ -235,14 +238,17 @@ async function syncProgress() {
   const { fs } = sdk
   const ref = resultRef(sdk, state.user.uid)
   const snap = await fs.getDoc(ref)
-  const remote = (snap.exists() && snap.data().tasks) || {}
+  // Results saved under old task ids count for the task's current id
+  const remote = withCurrentIds(snap.exists() && snap.data().tasks)
   const local = readLocal()
 
   const missing = {}
   Object.entries(local).forEach(([id, value]) => {
-    if (value && value.solved && !remote[id] && value.part !== undefined) {
+    const task = taskById[id]
+    const part = task ? task.part : value && value.part
+    if (value && value.solved && !remote[id] && part !== undefined) {
       missing[id] = {
-        part: Number(value.part),
+        part: Number(part),
         solvedAt: Date.now(),
         code: value.solvedCode || value.code || "",
       }
@@ -287,6 +293,16 @@ async function syncProgress() {
   }
 }
 
+// The signed-in student's own saved results ({ tasks: {...} } or null)
+export async function fetchMyResults() {
+  if (!scoresEnabled() || !state.user) return null
+  const sdk = await loadSdk()
+  const snap = await sdk.fs.getDoc(resultRef(sdk, state.user.uid))
+  if (!snap.exists()) return null
+  const data = snap.data()
+  return { ...data, tasks: withCurrentIds(data.tasks) }
+}
+
 // ---------- Teacher functions ----------
 // Allowed only for the course's teachers and the admins in firestore.rules.
 
@@ -296,7 +312,10 @@ export async function fetchAllResults() {
   const snap = await fs.getDocs(
     fs.collection(db, "courses", courseId, "results"),
   )
-  return snap.docs.map((d) => ({ uid: d.id, ...d.data() }))
+  return snap.docs.map((d) => {
+    const data = d.data()
+    return { uid: d.id, ...data, tasks: withCurrentIds(data.tasks) }
+  })
 }
 
 export async function fetchCourse() {

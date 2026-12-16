@@ -239,7 +239,7 @@ const query = graphql`
   query {
     allMarkdownRemark(
       filter: { fileAbsolutePath: { regex: "/index.md|data/[^/]+/*.md/" } }
-      sort: { fields: [frontmatter___path] }
+      sort: { frontmatter: { path: ASC } }
     ) {
       edges {
         node {

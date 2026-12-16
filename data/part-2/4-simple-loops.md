@@ -16,7 +16,7 @@ After this section
 
 We have now covered conditional structures in some detail. Another central technique in programming is repetition, or _iteration_. Together these form the fundamental control structures any programmer must master. They are called control structures because essentially they allow you to control which lines of code get executed when. While conditional structures allow you to _choose between_ sections of code, iteration structures allow you to _repeat_ sections of code. They are often called _loops_ because they allow the program to "loop back" to some line that was already executed before. The process of executing one repetition of a loop is also referred to as an iteration of the loop.
 
-This section introduces a simple `while` loop. Its structure is similar to the conditional statements we already covered. In the next part we will delve into some more sophisticated examples.
+This section introduces a simple `while` loop. Its structure is similar to the conditional statements we already covered. In [Part 4](/part-4/1-loops-with-conditions) we will delve into some more sophisticated examples.
 
 Let's have a look at a program which asks the user to type in a number and then prints out the number squared. This continues until the user types in -1.
 

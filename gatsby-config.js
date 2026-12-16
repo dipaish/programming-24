@@ -1,6 +1,3 @@
-const red = require("@material-ui/core/colors/red").default
-const blue = require("@material-ui/core/colors/red").default
-
 const CourseSettings = require('./course-settings')
 
 module.exports = {
@@ -97,26 +94,6 @@ module.exports = {
               rel: "noopener noreferrer"
             }
           },
-          {
-            resolve: "gatsby-remark-emojis",
-            options: {
-              // Deactivate the plugin globally (default: true)
-              active: true,
-              // Add a custom css class
-              class: "emoji-icon",
-              // Select the size (available size: 16, 24, 32, 64)
-              size: 64,
-              // Add custom styles
-              styles: {
-                display: "inline",
-                margin: "0",
-                "margin-top": "1px",
-                position: "relative",
-                top: "5px",
-                width: "25px"
-              }
-            }
-          },
           `@rstacruz/gatsby-remark-component`
         ]
       }
@@ -124,39 +101,8 @@ module.exports = {
     {
       resolve: `gatsby-plugin-sitemap`,
       options: {
-        output: `/sitemap.xml`,
-        // Exclude specific pages or groups of pages using glob parameters
-        // See: https://github.com/isaacs/minimatch
-        // The example below will exclude the single `path/to/page` and all routes beginning with `category`
-        exclude: ["/missing-info", "/profile", "/sign-in", "/sign-out", "/sign-up", "/404"],
-        query: `
-        {
-          site {
-            siteMetadata {
-              siteUrl
-            }
-          }
-
-          allSitePage {
-            edges {
-              node {
-                path
-              }
-            }
-          }
-      }`
-      }
+        excludes: ["/404", "/404.html", "/dev-404-page", "/teacher", "/my-progress"],
+      },
     },
-    {
-      resolve: "gatsby-transformer-moocfi-exercises"
-    },
-    {
-      resolve: "gatsby-transformer-vocabulary"
-    },
-    `gatsby-plugin-top-layout`,
-    {
-      resolve: 'gatsby-plugin-material-ui',
-    },
-    `gatsby-plugin-meta-redirect` // make sure to put last in the array
   ]
 };

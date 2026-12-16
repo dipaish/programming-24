@@ -1,46 +1,115 @@
 # Fundamentals of Programming – Python
 
-Course material for the Python programming course at Laurea University of Applied Sciences, based on the University of Helsinki [Python Programming MOOC](https://programming-24.mooc.fi/).
+Course material for the Python programming course at Laurea University of Applied Sciences. The live site is at <https://dipaish.github.io/programming-24/>.
 
-The site is built with [Gatsby](https://www.gatsbyjs.com/) and deployed to GitHub Pages by the workflow in `.github/workflows/new.yml`.
+The material is adapted from the University of Helsinki [Python Programming MOOC](https://programming-25.mooc.fi/), but this repository is maintained on its own and does not follow the original any more.
+
+## Course structure
+
+| Part | Topic | Practice tasks |
+| ---- | ----- | -------------- |
+| 1 | Getting started: printing, input, variables, arithmetic, conditionals | in the browser |
+| 2 | Programming terminology, conditions, loops | in the browser |
+| 3 | Version control: Git, VS Code, Copilot | a checklist |
+| 4 | Loops with conditions, strings, more loops, functions | in the browser |
+| 5 | VS Code, print formatting, lists, definite iteration | in the browser |
+| 6 | More lists, dictionaries, tuples | in the browser |
+| 7 | Files, errors and handling them | in the browser |
+
+Each part is a folder `data/part-N/`. Its `index.md` is the part's front page and every other `.md` file is a section. The pages are sorted by file name, so the number at the start of a file name sets its place.
 
 ## Running locally
 
-The project uses Node 16 (the same version as the deployment workflow).
+You need **Node 24** (LTS) and npm. Gatsby 5, which builds the site, supports Node 18–25 but not Node 26 yet. The version is in `.nvmrc`, so with [nvm](https://github.com/nvm-sh/nvm):
 
 ```bash
-nvm use 16
-npm ci --legacy-peer-deps
+nvm install
+npm ci
 npm run develop
 ```
 
 Then open <http://localhost:8000>.
 
-## Course content
+| Command | What it does |
+| ------- | ------------ |
+| `npm run develop` | Development server with live reload |
+| `npm run build` | Builds the site into `public/`, with the `/programming-24` path prefix used on GitHub Pages |
+| `npm run serve` | Serves the built site at <http://localhost:9000/programming-24/> |
+| `npm run clean` | Removes the build cache (try this if the dev server shows old content) |
+| `npm run check-tasks` | Checks every in-browser practice task (needs `python3`) |
+| `npm run format` | Formats the code in `src/` with Prettier (also checked before each commit) |
 
-- The material is in `data/part-N/*.md`. Each page has a `path` and `title` in its front matter.
-- Every part ends with a **Practice tasks** page (`data/part-N/*-practice-tasks.md`) that contains `<practice-tasks part="N"></practice-tasks>`.
+## Writing material
+
+Every page starts with front matter:
+
+```yaml
+---
+path: "/part-4/2-working-with-strings"
+title: "Working with strings"
+hidden: false
+---
+```
+
+| Field | Meaning |
+| ----- | ------- |
+| `path` | The page's address. Links between pages use it, for example `[strings](/part-4/2-working-with-strings)`. |
+| `title` | Page title, also shown in the sidebar |
+| `hidden` | `true` leaves the page out of the live site (it still shows in `npm run develop`) |
+| `overview` | `true` for a part's front page (`index.md`) |
+| `information_page` | `true` for pages outside the parts, such as the FAQ |
+| `sidebar_priority` | Order of the information pages in the sidebar (larger comes first) |
+| `separator_after` | Adds a sidebar heading with this text after the page |
+| `hide_in_sidebar` | `true` leaves the page out of the sidebar |
+
+Besides Markdown, pages can use these tags:
+
+| Tag | Use |
+| --- | --- |
+| `<text-box variant="hint" name="Title">…</text-box>` | A highlighted box. Variants: `hint`, `learningObjectives` |
+| `<sample-output>…</sample-output>` | What a program prints |
+| `<sample-data>…</sample-data>` | Example input or file contents |
+| `<pages-in-this-section></pages-in-this-section>` | List of the part's sections (used in `index.md`) |
+| `<table-of-contents></table-of-contents>` | List of the page's headings |
+| `<practice-tasks part="N"></practice-tasks>` | The in-browser practice tasks of part N |
+
+Every Python code block gets a **Try it** button that opens it in the Python panel. Code written for the `>>>` console runs in console mode, which prints the value of each expression.
 
 ## In-browser practice tasks
 
-Students can solve the practice tasks directly on the course page: Python runs in the browser with [Pyodide](https://pyodide.org/) inside a Web Worker, so nothing needs to be installed and no server is needed. Students can also download or copy the code to work in a GitHub Codespace. Code and progress are saved in the browser's `localStorage`.
+Students solve the practice tasks on the course page itself. Python runs in the browser with [Pyodide](https://pyodide.org/) in a Web Worker, so nothing needs to be installed and no server runs the code. Students can also copy or download their code and work in a GitHub Codespace. Code and progress are saved in the browser.
 
-- Tasks are defined in `src/partials/PracticeTasks/tasks/partN.js`. See [the task format](src/partials/PracticeTasks/tasks/README.md).
-- After editing tasks, validate them (requires Node 22+ and `python3`):
-
-  ```bash
-  node bin/check-practice-tasks.mjs
-  ```
-
-  The script runs every reference solution against its checks using the same harness as the browser, and makes sure the starter code does not already pass.
+- The tasks are in `src/partials/PracticeTasks/tasks/partN.js`. See [the task format](src/partials/PracticeTasks/tasks/README.md).
+- A task id starts with its part (`p4-countdown`). Results saved under an older id, from before the parts were renumbered, are matched to the task by its name, so task names must stay unique across all parts.
+- After changing tasks, run `npm run check-tasks`. It runs every reference solution against its checks with the same harness as the browser, and makes sure the starter code does not already pass. The deploy workflow runs it too.
 - Reference solutions are hidden from students. Set `showPracticeSolutions: true` in `course-settings.js` to show them.
 
-The checks run in the student's own browser. When score recording is on, the teacher page can re-run every stored solution, so grades can be based on verified results.
+## Points and progress
 
-## Python playground
+Students can sign in with their GitHub account. Their solved tasks are then saved in Firebase, and tasks solved before signing in are added to the account.
 
-Every page has a **Python** button (bottom right) that opens a panel for trying out code while reading. Every Python example in the material has a **Try it** button that loads it into the panel. Examples written for the `>>>` console run in *console mode*, which prints the value of each expression like the console does.
+- **My progress** (`/my-progress`, in the top bar) shows the student's points and which tasks they have solved in each part. Without signing in, it shows the tasks solved in that browser.
+- **Teacher page** (`/teacher`) lists every student's points per part, can re-run all stored solutions to verify them, and exports the results as CSV.
 
-## Recording scores
+Several courses can share one Firebase project, each with its own `scoresCourseId` and teacher list. Score recording stays off until it is configured: see [docs/scores-setup.md](docs/scores-setup.md). The security rules are in [`firestore.rules`](firestore.rules).
 
-Students can sign in with their GitHub account so that solved practice tasks are recorded in Firebase, and teachers can see and export the scores on the `/teacher` page. Several courses can share one Firebase project, each with its own `scoresCourseId` and teacher list. The feature is off until it is configured: see [docs/scores-setup.md](docs/scores-setup.md). The security rules are in [`firestore.rules`](firestore.rules).
+## Deployment
+
+Pushing to `main` builds the site and publishes it to the `gh-pages` branch ([`.github/workflows/new.yml`](.github/workflows/new.yml)). Pull requests are built and checked but not published. The build reads the Firebase web key from the `GATSBY_FIREBASE_API_KEY` repository secret.
+
+## Code layout
+
+| Folder | Contents |
+| ------ | -------- |
+| `data/` | The course material |
+| `src/templates/` | Page layouts for parts, sections and information pages |
+| `src/partials/` | Components behind the tags used in the material |
+| `src/partials/PracticeTasks/` | Practice tasks: editor, Python runner, checker and the tasks |
+| `src/components/` | Sidebar, top bar, Python panel, sign-in |
+| `src/pages/` | Stand-alone pages: My progress, teacher page, 404 |
+| `src/services/scores.js` | Sign-in and saving results in Firebase |
+| `bin/` | Task checker and the code-style check |
+
+## License
+
+The course material is licensed under [Creative Commons BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed). See [license.md](license.md) for the site code's license.

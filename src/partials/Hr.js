@@ -1,8 +1,9 @@
-import { Divider } from "@material-ui/core"
 import styled from "styled-components"
 
-const StyledDivider = styled(Divider)`
-  margin: 1em 16px !important;
+const Hr = styled.hr`
+  margin: 1.5em 0;
+  border: 0;
+  border-top: 1px solid var(--color-border);
 `
 
-export default StyledDivider
+export default Hr
