@@ -16,10 +16,10 @@ const courseSettings = {
   // Recording practice-task scores (see docs/scores-setup.md).
   // Leave apiKey empty to turn score recording off.
   firebase: {
-    apiKey: "",
-    authDomain: "",
-    projectId: "",
-    appId: "",
+    apiKey: "AIzaSyCVNivUmAuMI-BaM7jcyE0fcajfCJZ9cdc",
+    authDomain: "python-course-scores-75eu.firebaseapp.com",
+    projectId: "python-course-scores-75eu",
+    appId: "1:74859316657:web:8fb346235e71e291f5e990",
   },
   // Identifies this course in the shared Firebase project. Use a different
   // ID for every course (and every course run) that uses the same project.

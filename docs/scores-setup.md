@@ -41,7 +41,7 @@ For a new course (or a new run of the same course), copy the site, change `score
 
    ```sh
    npx firebase-tools login
-   npx firebase-tools deploy --only firestore:rules --project python-course-scores
+   npx firebase-tools deploy --only firestore:rules --project python-course-scores-75eu
    ```
 
 The rules let each student read and write only their own results, let each course's teachers read that course's results, and let admins manage all courses.
