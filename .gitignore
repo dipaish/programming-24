@@ -10,3 +10,8 @@ yarn-error.log
 # Claude Code local files
 .claude/
 CLAUDE.local.md
+
+# Local build variables (Firebase web key)
+.env
+.env.development
+.env.production

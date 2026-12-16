@@ -48,19 +48,23 @@ The rules let each student read and write only their own results, let each cours
 
 ## 4. Turn it on in the course site
 
-Fill in `course-settings.js` and push to `main`:
+1. Fill in `authDomain`, `projectId` and `appId` in `course-settings.js`, and set `scoresCourseId`.
+2. Store the **web API key** as a repository secret, so it isn't kept in the repo:
 
-```js
-firebase: {
-  apiKey: "AIza...",
-  authDomain: "python-course-scores.firebaseapp.com",
-  projectId: "python-course-scores",
-  appId: "1:1234567890:web:abc123",
-},
-scoresCourseId: "python-fundamentals-2026",
-```
+   ```sh
+   gh secret set GATSBY_FIREBASE_API_KEY --repo dipaish/programming-24
+   ```
 
-These values are not secret: Firebase web settings are always visible to the browser. Access is protected by the security rules. The GitHub client secret stays only in Firebase.
+   (paste the `apiKey` value when asked), or add it under the repository's **Settings → Secrets and variables → Actions**. The deploy workflow passes it to the build. Without it, the site builds with score recording off.
+3. For local development, put the same key in a `.env.development` file in the repo folder (it is gitignored):
+
+   ```
+   GATSBY_FIREBASE_API_KEY=AIza...
+   ```
+
+4. **Restrict the key** in the [Google Cloud console](https://console.cloud.google.com/apis/credentials) → the "Browser key (auto created by Firebase)" → **Application restrictions: Websites**, and add `https://dipaish.github.io/*`, `http://localhost:8000/*` and `https://<project-id>.firebaseapp.com/*`.
+
+The key still ends up in the built site, because every Firebase web app must send it to the browser, so it isn't truly secret. The website restriction stops other sites from using it, and the security rules protect the data. The GitHub client secret stays only in Firebase.
 
 ## 5. Add teachers
 

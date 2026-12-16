@@ -14,9 +14,11 @@ const courseSettings = {
   // Show the reference solutions of the in-browser practice tasks to students
   showPracticeSolutions: false,
   // Recording practice-task scores (see docs/scores-setup.md).
-  // Leave apiKey empty to turn score recording off.
+  // The web API key comes from the GATSBY_FIREBASE_API_KEY build variable: a
+  // GitHub Actions secret for the live site, .env.development locally.
+  // Without it, score recording is turned off.
   firebase: {
-    apiKey: "AIzaSyCVNivUmAuMI-BaM7jcyE0fcajfCJZ9cdc",
+    apiKey: process.env.GATSBY_FIREBASE_API_KEY || "",
     authDomain: "python-course-scores-75eu.firebaseapp.com",
     projectId: "python-course-scores-75eu",
     appId: "1:74859316657:web:8fb346235e71e291f5e990",

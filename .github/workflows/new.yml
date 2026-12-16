@@ -31,6 +31,10 @@ jobs:
           cache: npm
 
       - name: Install and Build
+        env:
+          # Firebase web key for score recording (repo secret, see docs/scores-setup.md).
+          # Without it the site builds with score recording turned off.
+          GATSBY_FIREBASE_API_KEY: ${{ secrets.GATSBY_FIREBASE_API_KEY }}
         run: |
           npm ci --legacy-peer-deps
           npm run build
