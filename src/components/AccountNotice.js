@@ -6,7 +6,8 @@ import { faGithub } from "@fortawesome/free-brands-svg-icons"
 import { faCheckCircle } from "@fortawesome/free-solid-svg-icons"
 import useAccount from "./useAccount"
 import { AccountButton } from "./AccountControls"
-import { scoresEnabled, signIn } from "../services/scores"
+import NameForm from "./NameForm"
+import { scoresEnabled, signIn, preloadSignIn } from "../services/scores"
 
 const Box = styled.div`
   display: flex;
@@ -38,15 +39,28 @@ const AccountNotice = () => {
 
   if (!scoresEnabled() || !account.ready) return null
 
+  if (account.user && !account.user.fullName) {
+    return (
+      <Box>
+        <span>
+          <strong>One more step: add your name.</strong> Your GitHub profile
+          doesn't tell your teacher who you are, so type the name they know you
+          by. Your solved tasks are already being recorded.
+        </span>
+        <NameForm account={account} />
+      </Box>
+    )
+  }
+
   if (account.user) {
     return (
       <Box ok>
         <FontAwesomeIcon icon={faCheckCircle} aria-hidden="true" />
         <span>
-          Signed in as <strong>{account.user.name}</strong>
+          Signed in as <strong>{account.user.fullName}</strong>
           {account.user.username ? ` (@${account.user.username})` : ""}. Solved
           tasks are recorded for your course score:{" "}
-          <Link to="/my-progress">see your points</Link>.
+          <Link to="/my-progress">see your points</Link> or change your name.
         </span>
       </Box>
     )
@@ -65,6 +79,9 @@ const AccountNotice = () => {
         <AccountButton
           type="button"
           disabled={busy}
+          onPointerEnter={preloadSignIn}
+          onFocus={preloadSignIn}
+          onTouchStart={preloadSignIn}
           onClick={async () => {
             setBusy(true)
             try {

@@ -5,15 +5,38 @@ import { Link } from "gatsby"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import { faGithub } from "@fortawesome/free-brands-svg-icons"
 import { faCheckCircle } from "@fortawesome/free-solid-svg-icons"
+import NameForm from "../components/NameForm"
 import Layout from "../templates/Layout"
 import Container from "../components/Container"
 import useAccount from "../components/useAccount"
 import { AccountButton } from "../components/AccountControls"
-import { scoresEnabled, signIn, fetchMyResults } from "../services/scores"
+import {
+  scoresEnabled,
+  signIn,
+  fetchMyResults,
+  preloadSignIn,
+} from "../services/scores"
 import tasksByPart, { practicePagePath } from "../partials/PracticeTasks/tasks"
 import { loadSaved } from "../partials/PracticeTasks/PracticeTask"
 
 // A student's own points: one point for every practice task solved.
+
+const NamePanel = styled.section`
+  margin: 1.5rem 0;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+
+  h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1.15rem;
+  }
+
+  p {
+    margin: 0 0 0.75rem;
+  }
+`
 
 const parts = Object.keys(tasksByPart)
   .map(Number)
@@ -170,7 +193,8 @@ const MyProgressPage = () => {
   } else if (signedIn) {
     note = (
       <>
-        Points recorded for <strong>{account.user.name}</strong>
+        Points recorded for{" "}
+        <strong>{account.user.fullName || account.user.name}</strong>
         {account.user.username ? ` (@${account.user.username})` : ""}. You get
         one point for each practice task you solve.
       </>
@@ -198,6 +222,9 @@ const MyProgressPage = () => {
           {recording && account.ready && !account.user && (
             <AccountButton
               type="button"
+              onPointerEnter={preloadSignIn}
+              onFocus={preloadSignIn}
+              onTouchStart={preloadSignIn}
               onClick={() => signIn().catch(() => {})}
             >
               <FontAwesomeIcon icon={faGithub} aria-hidden="true" />
@@ -205,6 +232,18 @@ const MyProgressPage = () => {
             </AccountButton>
           )}
         </Summary>
+        {signedIn && (
+          <NamePanel aria-labelledby="your-name">
+            <h2 id="your-name">Your name</h2>
+            {!account.user.fullName && (
+              <p>
+                Add your name so that your teacher can find your results. Your
+                GitHub profile alone may not tell them who you are.
+              </p>
+            )}
+            <NameForm account={account} />
+          </NamePanel>
+        )}
         {error && <p role="alert">Your results could not be loaded: {error}</p>}
         {account.error && <p role="alert">{account.error}</p>}
 

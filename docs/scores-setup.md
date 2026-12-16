@@ -46,6 +46,14 @@ For a new course (or a new run of the same course), copy the site, change `score
 
 The rules let each student read and write only their own results, let each course's teachers read that course's results, and let admins manage all courses.
 
+A student's results document holds their solved tasks and their reading progress: the pages they have read and the last page they read. Because these are saved in the account, they follow a signed-in student to every device. Publish the rules again whenever `firestore.rules` changes. Until the new rules are published, solved tasks still sync, but reading progress stays in each browser.
+
+After signing in, students are asked to type in their first and last name, because many GitHub profiles have no name or only a nickname. They can change it later on the My progress page. The teacher page shows this name. A student who hasn't given one is shown by their GitHub name, marked "(GitHub name)". The CSV export has both names.
+
+Firebase is loaded only for students who sign in: on a device where they have signed in before, or when they point at or move to a Sign in button. Visitors who only read the material don't contact Google.
+
+Tell students what is saved. The site has a Privacy page, [`data/privacy.md`](../data/privacy.md), that describes exactly this. Fill in the places marked TO FILL IN (who is responsible, a contact, how long results are kept), check it with your data protection officer, and set `hidden: false`. The page and its link in the footer then appear on the live site.
+
 ## 4. Turn it on in the course site
 
 1. Fill in `authDomain`, `projectId` and `appId` in `course-settings.js`, and set `scoresCourseId`.

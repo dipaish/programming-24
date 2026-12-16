@@ -15,6 +15,7 @@ import { AccountButton } from "../components/AccountControls"
 import {
   scoresEnabled,
   signIn,
+  preloadSignIn,
   fetchAllResults,
   fetchCourse,
   saveCourseTeachers,
@@ -90,7 +91,7 @@ const Table = styled.table`
     text-align: right;
   }
   tbody tr:hover {
-    background: #fafbff;
+    background: var(--color-surface-muted);
   }
 `
 
@@ -136,6 +137,16 @@ const formatDate = (ts) => {
   const date = ts.toDate ? ts.toDate() : new Date(ts)
   return date.toLocaleString()
 }
+
+// The name the student typed in, or else their GitHub name
+const nameOf = (s) => s.fullName || s.name || ""
+// The GitHub name, when it is different from the typed-in name
+const githubNameOf = (s) => (s.fullName && s.name !== s.fullName ? s.name : "")
+
+const NoName = styled.small`
+  color: var(--color-text-muted);
+  font-style: italic;
+`
 
 const csvCell = (v) =>
   `"${String(v === undefined ? "" : v).replace(/"/g, '""')}"`
@@ -197,7 +208,7 @@ const TeacherPage = () => {
         fetchAllResults(),
         fetchCourse(),
       ])
-      rows.sort((a, b) => (a.name || "").localeCompare(b.name || ""))
+      rows.sort((a, b) => nameOf(a).localeCompare(nameOf(b)))
       setStudents(rows)
       setCourse(courseDoc || { teachers: [], teacherNames: {} })
       setVerified(null)
@@ -240,6 +251,7 @@ const TeacherPage = () => {
     return students.filter(
       (s) =>
         !q ||
+        nameOf(s).toLowerCase().includes(q) ||
         (s.name || "").toLowerCase().includes(q) ||
         (s.username || "").toLowerCase().includes(q) ||
         (s.email || "").toLowerCase().includes(q),
@@ -249,6 +261,8 @@ const TeacherPage = () => {
   const exportCsv = () => {
     const header = [
       "name",
+      "name given by student",
+      "github name",
       "github",
       "email",
       ...parts.map((p) => `part ${p} (of ${tasksByPart[p].length})`),
@@ -267,7 +281,9 @@ const TeacherPage = () => {
         : null
       lines.push(
         [
-          s.name,
+          nameOf(s),
+          s.fullName ? "yes" : "no",
+          s.name || "",
           s.username ? `@${s.username}` : "",
           s.email,
           ...parts.map((p) => counts[p]),
@@ -313,7 +329,13 @@ const TeacherPage = () => {
           Sign in with your GitHub account to see the students' scores of this
           course (<code className="language-text">{courseId}</code>).
         </p>
-        <AccountButton type="button" onClick={() => signIn().catch(() => {})}>
+        <AccountButton
+          type="button"
+          onPointerEnter={preloadSignIn}
+          onFocus={preloadSignIn}
+          onTouchStart={preloadSignIn}
+          onClick={() => signIn().catch(() => {})}
+        >
           <FontAwesomeIcon icon={faGithub} aria-hidden="true" />
           Sign in with GitHub
         </AccountButton>
@@ -426,10 +448,17 @@ const TeacherPage = () => {
                             type="button"
                             onClick={() => setSelected(s.uid)}
                           >
-                            {s.name || "(no name)"}
+                            {nameOf(s) || "(no name)"}
                           </LinkButton>
+                          {!s.fullName && (
+                            <NoName title="The student hasn't typed in their name yet">
+                              {" "}
+                              (GitHub name)
+                            </NoName>
+                          )}
                           <br />
                           <small>
+                            {githubNameOf(s) ? `${githubNameOf(s)} · ` : ""}
                             {s.username ? `@${s.username}` : ""}
                             {s.username && s.email ? " · " : ""}
                             {s.email}
@@ -503,8 +532,11 @@ const TeacherPage = () => {
 
         {student && (
           <Panel style={{ marginTop: "1.5rem" }} aria-label="Student details">
-            <h2 style={{ marginTop: 0 }}>{student.name}</h2>
+            <h2 style={{ marginTop: 0 }}>{nameOf(student)}</h2>
             <Muted>
+              {githubNameOf(student)
+                ? `GitHub name: ${githubNameOf(student)} · `
+                : ""}
               {student.username ? `@${student.username} ` : ""}
               {student.email}
             </Muted>

@@ -5,7 +5,12 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import { faGithub } from "@fortawesome/free-brands-svg-icons"
 import { faSignOutAlt, faTrophy } from "@fortawesome/free-solid-svg-icons"
 import useAccount from "./useAccount"
-import { scoresEnabled, signIn, signOut } from "../services/scores"
+import {
+  scoresEnabled,
+  signIn,
+  signOut,
+  preloadSignIn,
+} from "../services/scores"
 import withSimpleErrorBoundary from "../util/withSimpleErrorBoundary"
 
 export const AccountButton = styled.button`
@@ -30,6 +35,13 @@ export const AccountButton = styled.button`
   &:disabled {
     opacity: 0.6;
     cursor: progress;
+  }
+`
+
+// Shortened to "Sign in" on small screens
+const LongLabel = styled.span`
+  @media only screen and (max-width: 640px) {
+    display: none;
   }
 `
 
@@ -109,7 +121,11 @@ const AccountControls = () => {
       <MyProgress />
       <AccountButton
         type="button"
+        aria-label="Sign in with GitHub"
         disabled={busy}
+        onPointerEnter={preloadSignIn}
+        onFocus={preloadSignIn}
+        onTouchStart={preloadSignIn}
         onClick={async () => {
           setBusy(true)
           try {
@@ -122,7 +138,9 @@ const AccountControls = () => {
         }}
       >
         <FontAwesomeIcon icon={faGithub} aria-hidden="true" />
-        Sign in with GitHub
+        <span>
+          Sign in<LongLabel> with GitHub</LongLabel>
+        </span>
       </AccountButton>
     </>
   )

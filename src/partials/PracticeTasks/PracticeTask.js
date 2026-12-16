@@ -19,6 +19,7 @@ import CourseSettings from "../../../course-settings"
 import { recordSolved } from "../../services/scores"
 
 import { STORAGE_PREFIX, loadSaved } from "./savedTasks"
+import { notifyProgressChange } from "../../util/progress"
 
 export { loadSaved }
 
@@ -28,6 +29,7 @@ const save = (id, data) => {
       STORAGE_PREFIX + id,
       JSON.stringify({ ...loadSaved(id), ...data }),
     )
+    if (data.solved) notifyProgressChange()
   } catch (e) {
     // storage may be unavailable (private mode); progress is then not kept
   }
@@ -45,7 +47,7 @@ const Card = styled.article`
   ${(props) =>
     props.solved &&
     `
-    border-color: #9fd8b9;
+    border-color: var(--color-success-border);
     box-shadow: inset 4px 0 0 var(--color-success), var(--shadow-sm);
   `}
 `
@@ -89,9 +91,21 @@ const Chip = styled.span`
 `
 
 const difficulty = {
-  easy: { label: "Warm-up", bg: "#e3f5eb", fg: "#14613b" },
-  medium: { label: "Practice", bg: "#e8edff", fg: "#1d358f" },
-  challenge: { label: "Challenge", bg: "#fdecea", fg: "#8f241b" },
+  easy: {
+    label: "Warm-up",
+    bg: "var(--color-chip-easy-bg)",
+    fg: "var(--color-chip-easy-fg)",
+  },
+  medium: {
+    label: "Practice",
+    bg: "var(--color-chip-medium-bg)",
+    fg: "var(--color-chip-medium-fg)",
+  },
+  challenge: {
+    label: "Challenge",
+    bg: "var(--color-chip-challenge-bg)",
+    fg: "var(--color-chip-challenge-fg)",
+  },
 }
 
 const Description = styled.div`
@@ -175,11 +189,10 @@ const Btn = styled.button`
   padding: 0 1rem;
   border-radius: 999px;
   border: 1px solid
-    ${(p) =>
-      p.primary ? "var(--color-primary)" : "var(--color-border-strong)"};
+    ${(p) => (p.primary ? "var(--color-solid)" : "var(--color-border-strong)")};
   background: ${(p) =>
-    p.primary ? "var(--color-primary)" : "var(--color-surface)"};
-  color: ${(p) => (p.primary ? "#fff" : "var(--color-text)")};
+    p.primary ? "var(--color-solid)" : "var(--color-surface)"};
+  color: ${(p) => (p.primary ? "var(--color-on-solid)" : "var(--color-text)")};
   font: inherit;
   font-size: 0.95rem;
   font-weight: 600;
@@ -188,7 +201,7 @@ const Btn = styled.button`
 
   &:hover:not(:disabled) {
     background: ${(p) =>
-      p.primary ? "var(--color-primary-strong)" : "var(--color-surface-muted)"};
+      p.primary ? "var(--color-solid-hover)" : "var(--color-surface-muted)"};
   }
 
   &:disabled {
@@ -232,7 +245,10 @@ const Summary = styled.p`
   font-weight: 700;
   background: ${(p) =>
     p.passed ? "var(--color-success-soft)" : "var(--color-danger-soft)"};
-  color: ${(p) => (p.passed ? "#0f5132" : "#842029")} !important;
+  color: ${(p) =>
+    p.passed
+      ? "var(--color-success-strong)"
+      : "var(--color-danger-strong)"} !important;
 `
 
 const TestList = styled.ol`
@@ -284,7 +300,7 @@ const Details = styled.details`
   padding: 0.6rem 1rem;
   border-radius: var(--radius);
   background: var(--color-warning-soft);
-  border: 1px solid #f3dd9b;
+  border: 1px solid var(--color-warning-border);
 
   summary {
     cursor: pointer;
@@ -438,7 +454,7 @@ const PracticeTask = ({ task, index, part, onSolvedChange }) => {
           {level.label}
         </Chip>
         {solved && (
-          <Chip bg="var(--color-success-soft)" fg="#0f5132">
+          <Chip bg="var(--color-success-soft)" fg="var(--color-success-strong)">
             <FontAwesomeIcon icon={faCheckCircle} aria-hidden="true" /> Solved
           </Chip>
         )}

@@ -1,5 +1,7 @@
 import React from "react"
 import styled from "styled-components"
+import { Link } from "gatsby"
+import useCourse from "../hooks/useCourse"
 import { withTranslation } from "react-i18next"
 import withSimpleErrorBoundary from "../util/withSimpleErrorBoundary"
 import CourseSettings from "../../course-settings"
@@ -59,36 +61,46 @@ const IconLink = styled.a`
   gap: 0.4rem;
 `
 
-const Footer = ({ t }) => (
-  <FooterWrapper>
-    <FooterContent>
-      <Brand>
-        <strong>{CourseSettings.name}</strong>
-        <span>{CourseSettings.subtitle}</span>
-      </Brand>
-      <Links>
-        <li>
-          <IconLink
-            href={CourseSettings.githubUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <FontAwesomeIcon icon={faGithub} aria-hidden="true" />
-            {t("footer-src")}
-          </IconLink>
-        </li>
-        <li>
-          <a
-            href={`${CourseSettings.githubUrl}/blob/main/license.md`}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            © {new Date().getFullYear()} Apache 2.0 &amp; CC BY-NC-SA 4.0
-          </a>
-        </li>
-      </Links>
-    </FooterContent>
-  </FooterWrapper>
-)
+const Footer = ({ t }) => {
+  const { pages } = useCourse()
+  // The Privacy page is linked once it is published (hidden: false)
+  const privacy = pages.find((p) => p.path === "/privacy")
+  return (
+    <FooterWrapper>
+      <FooterContent>
+        <Brand>
+          <strong>{CourseSettings.name}</strong>
+          <span>{CourseSettings.subtitle}</span>
+        </Brand>
+        <Links>
+          <li>
+            <IconLink
+              href={CourseSettings.githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <FontAwesomeIcon icon={faGithub} aria-hidden="true" />
+              {t("footer-src")}
+            </IconLink>
+          </li>
+          {privacy && (
+            <li>
+              <Link to="/privacy">{privacy.title}</Link>
+            </li>
+          )}
+          <li>
+            <a
+              href={`${CourseSettings.githubUrl}/blob/main/license.md`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              © {new Date().getFullYear()} Apache 2.0 &amp; CC BY-NC-SA 4.0
+            </a>
+          </li>
+        </Links>
+      </FooterContent>
+    </FooterWrapper>
+  )
+}
 
 export default withTranslation("common")(withSimpleErrorBoundary(Footer))

@@ -1,14 +1,14 @@
 import React from "react"
 import styled from "styled-components"
-import { graphql, StaticQuery, Link } from "gatsby"
+import { Link } from "gatsby"
 import CourseSettings from "../../course-settings"
 
-import TreeView from "./TreeView"
+import CourseNav from "./CourseNav"
 import withSimpleErrorBoundary from "../util/withSimpleErrorBoundary"
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 
-import { faTimes } from "@fortawesome/free-solid-svg-icons"
+import { faXmark } from "@fortawesome/free-solid-svg-icons"
 import {
   MEDIUM_LARGE_BREAKPOINT,
   SMALL_MEDIUM_BREAKPOINT,
@@ -36,6 +36,8 @@ const SidebarContainer = styled.div`
   }
 
   @media only screen and (max-width: ${SMALL_MEDIUM_BREAKPOINT}) {
+    /* Above the Python button while open */
+    z-index: 1400;
     width: min(85vw, 340px);
     box-shadow: var(--shadow);
     transform: translateX(${(props) => (props.mobileMenuOpen ? "0" : "-105%")});
@@ -51,12 +53,12 @@ const Backdrop = styled.div`
     display: block;
     position: fixed;
     inset: 0;
-    z-index: 1100;
-    background: rgba(15, 23, 42, 0.45);
+    z-index: 1350;
+    background: var(--color-backdrop);
   }
 `
 
-const TreeViewContainer = styled.nav`
+const NavContainer = styled.nav`
   flex: 1;
   padding: 0 0.75rem 1.5rem;
 `
@@ -137,6 +139,24 @@ const Sidebar = (props) => {
     const onKeyDown = (e) => {
       if (e.key === "Escape") {
         closeMobileMenu()
+        return
+      }
+      // Keep the keyboard focus inside the open menu
+      if (e.key === "Tab" && containerRef.current) {
+        const focusable = containerRef.current.querySelectorAll(
+          "a[href], button:not([disabled])",
+        )
+        const visible = [...focusable].filter((el) => el.offsetParent !== null)
+        if (!visible.length) return
+        const first = visible[0]
+        const last = visible[visible.length - 1]
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault()
+          last.focus()
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault()
+          first.focus()
+        }
       }
     }
     document.addEventListener("keydown", onKeyDown)
@@ -152,57 +172,6 @@ const Sidebar = (props) => {
     }
   }, [mobileMenuOpen, closeMobileMenu])
 
-  let edges =
-    props.data?.allMarkdownRemark?.edges.map((o) => o.node?.frontmatter) || []
-  if (process.env.NODE_ENV === "production") {
-    edges = edges.filter((o) => !o.hidden)
-  }
-
-  edges = edges
-    .filter((o) => !o.hide_in_sidebar)
-    .sort((a, b) =>
-      a.title.localeCompare(b.title, undefined, {
-        numeric: true,
-        sensitivity: "base",
-      }),
-    )
-
-  let coursePartEdges = edges.filter(
-    (o) => !o.information_page && !o.course_info_page && !o.upcoming,
-  )
-
-  let informationPageEdges = edges
-    .filter((o) => o.information_page || o.course_info_page)
-    .sort((a, b) => b.sidebar_priority - a.sidebar_priority)
-
-  let upcomingPageEdges = edges
-    .filter((o) => o.upcoming)
-    .map((o) => ({
-      title: o.title,
-      tba: o.upcoming,
-      path: o.path,
-      separator_after: o.separator_after,
-    }))
-
-  let content = informationPageEdges
-    .concat(coursePartEdges)
-    .concat(upcomingPageEdges)
-
-  let separatorEdges = []
-  content.forEach((edge) => {
-    if (edge.separator_after) {
-      separatorEdges.push(edge)
-    }
-  })
-
-  separatorEdges.forEach((edge) => {
-    let middlepoint = content.findIndex((o) => o.title === edge.title)
-    content.splice(middlepoint + 1, 0, {
-      separator: true,
-      title: edge.separator_after,
-    })
-  })
-
   return (
     <>
       {mobileMenuOpen && (
@@ -211,6 +180,9 @@ const Sidebar = (props) => {
       <SidebarContainer
         id="course-sidebar"
         ref={containerRef}
+        role={mobileMenuOpen ? "dialog" : undefined}
+        aria-modal={mobileMenuOpen ? "true" : undefined}
+        aria-label={mobileMenuOpen ? "Course menu" : undefined}
         mobileMenuOpen={mobileMenuOpen}
       >
         <BrandRow>
@@ -224,48 +196,20 @@ const Sidebar = (props) => {
             onClick={closeMobileMenu}
             aria-label="Close menu"
           >
-            <FontAwesomeIcon icon={faTimes} />
+            <FontAwesomeIcon icon={faXmark} aria-hidden="true" />
           </CloseButton>
         </BrandRow>
-        <TreeViewContainer aria-label="Course contents">
-          <TreeView data={content} />
-        </TreeViewContainer>
+        <NavContainer
+          aria-label="Course contents"
+          onClick={(e) => {
+            if (e.target.closest("a")) closeMobileMenu()
+          }}
+        >
+          <CourseNav />
+        </NavContainer>
       </SidebarContainer>
     </>
   )
 }
 
-const query = graphql`
-  query {
-    allMarkdownRemark(
-      filter: { fileAbsolutePath: { regex: "/index.md|data/[^/]+/*.md/" } }
-      sort: { frontmatter: { path: ASC } }
-    ) {
-      edges {
-        node {
-          id
-          frontmatter {
-            title
-            information_page
-            course_info_page
-            path
-            hidden
-            separator_after
-            upcoming
-            hide_in_sidebar
-            sidebar_priority
-          }
-        }
-      }
-    }
-  }
-`
-
-const SidebarWithData = (props) => (
-  <StaticQuery
-    query={query}
-    render={(data) => <Sidebar data={data} {...props} />}
-  />
-)
-
-export default withSimpleErrorBoundary(SidebarWithData)
+export default withSimpleErrorBoundary(Sidebar)

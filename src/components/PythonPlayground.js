@@ -11,6 +11,7 @@ import {
 } from "@fortawesome/free-solid-svg-icons"
 import CodeEditor from "../partials/PracticeTasks/CodeEditor"
 import { getRunner } from "../partials/PracticeTasks/pythonRunner"
+import { codeActions } from "./CodeTools"
 import withSimpleErrorBoundary from "../util/withSimpleErrorBoundary"
 
 // A Python panel that can be opened on any page of the material, so that
@@ -36,15 +37,15 @@ const Toggle = styled.button`
   padding: 0 1.2rem;
   border: 0;
   border-radius: 999px;
-  background: var(--color-primary-strong);
-  color: #fff;
+  background: var(--color-solid-strong);
+  color: var(--color-on-solid);
   font: inherit;
   font-weight: 700;
   box-shadow: 0 6px 18px rgba(17, 24, 39, 0.25);
   cursor: pointer;
 
   &:hover {
-    background: var(--color-primary);
+    background: var(--color-solid);
   }
 `
 
@@ -150,11 +151,10 @@ const Btn = styled.button`
   padding: 0 0.9rem;
   border-radius: 999px;
   border: 1px solid
-    ${(p) =>
-      p.primary ? "var(--color-primary)" : "var(--color-border-strong)"};
+    ${(p) => (p.primary ? "var(--color-solid)" : "var(--color-border-strong)")};
   background: ${(p) =>
-    p.primary ? "var(--color-primary)" : "var(--color-surface)"};
-  color: ${(p) => (p.primary ? "#fff" : "var(--color-text)")};
+    p.primary ? "var(--color-solid)" : "var(--color-surface)"};
+  color: ${(p) => (p.primary ? "var(--color-on-solid)" : "var(--color-text)")};
   font: inherit;
   font-size: 0.9rem;
   font-weight: 600;
@@ -162,7 +162,7 @@ const Btn = styled.button`
 
   &:hover:not(:disabled) {
     background: ${(p) =>
-      p.primary ? "var(--color-primary-strong)" : "var(--color-surface-muted)"};
+      p.primary ? "var(--color-solid-hover)" : "var(--color-surface-muted)"};
   }
 
   &:disabled {
@@ -302,7 +302,7 @@ const PythonPlayground = () => {
         const pre = block.querySelector("pre")
         openWith(exampleToCode(pre ? pre.innerText : ""))
       })
-      block.appendChild(button)
+      codeActions(block).prepend(button)
       added.push(button)
     })
     return () => added.forEach((b) => b.remove())

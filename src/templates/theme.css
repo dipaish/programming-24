@@ -4,35 +4,62 @@
  * WCAG 2.2 AA contrast (4.5:1 for text, 3:1 for UI components).
  */
 :root {
-  --color-bg: #f6f7fb;
+  color-scheme: light;
+  --color-bg: #f5f6fa;
   --color-surface: #ffffff;
-  --color-surface-muted: #f1f3f9;
-  --color-text: #1b2233;
+  --color-surface-muted: #f0f2f8;
+  --color-surface-raised: #ffffff;
+  --color-text: #161d2f;
   --color-text-muted: #4a5468;
   --color-border: #dde2ec;
-  --color-border-strong: #b8c0d2;
+  --color-border-strong: #7f8aa3;
 
   --color-primary: #2b4bcc;
   --color-primary-strong: #1d358f;
   --color-primary-soft: #e8edff;
+  --color-primary-soft-hover: #dbe3ff;
   --color-accent: #b4342a;
   --color-accent-soft: #fdecea;
 
+  /* Filled buttons: white text on a solid colour */
+  --color-solid: #2b4bcc;
+  --color-solid-hover: #1d358f;
+  --color-solid-strong: #1d358f;
+  --color-on-solid: #ffffff;
+
   --color-success: #17794a;
+  --color-success-strong: #0f5132;
   --color-success-soft: #e3f5eb;
+  --color-success-border: #9fd8b9;
   --color-danger: #b42318;
+  --color-danger-strong: #842029;
   --color-danger-soft: #fdecea;
   --color-warning-soft: #fff6dc;
+  --color-warning-border: #f3dd9b;
   --color-focus: #1d358f;
+
+  --color-chip-easy-bg: #e3f5eb;
+  --color-chip-easy-fg: #14613b;
+  --color-chip-medium-bg: #e8edff;
+  --color-chip-medium-fg: #1d358f;
+  --color-chip-challenge-bg: #fdecea;
+  --color-chip-challenge-fg: #8f241b;
+
+  --color-code-bg: #ffffff;
+  --color-inline-code-bg: #eef0f6;
+  --color-inline-code-fg: #1b2233;
+  --color-header-bg: rgba(255, 255, 255, 0.85);
+  --color-backdrop: rgba(15, 23, 42, 0.45);
 
   --radius-sm: 6px;
   --radius: 12px;
   --radius-lg: 18px;
   --shadow-sm: 0 1px 2px rgba(17, 24, 39, 0.06), 0 1px 3px rgba(17, 24, 39, 0.08);
   --shadow: 0 4px 12px rgba(17, 24, 39, 0.08), 0 1px 3px rgba(17, 24, 39, 0.06);
+  --shadow-lg: 0 18px 48px rgba(17, 24, 39, 0.18);
 
   --header-height: 4rem;
-  --content-width: 48rem;
+  --content-width: 46rem;
 
   --font-family-sans-serif: "Open Sans", system-ui, -apple-system, "Segoe UI",
     Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif,
@@ -46,6 +73,62 @@
   --primary: var(--color-primary);
   --danger: var(--color-danger);
   --success: var(--color-success);
+}
+
+/*
+ * Dark theme. Every text colour keeps at least 4.5:1 contrast against the
+ * surfaces it is used on, and UI parts at least 3:1.
+ */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-bg: #0d111c;
+  --color-surface: #151a28;
+  --color-surface-muted: #1e2436;
+  --color-surface-raised: #1a2031;
+  --color-text: #e7eaf3;
+  --color-text-muted: #aab2c7;
+  --color-border: #2a3146;
+  --color-border-strong: #6d7894;
+
+  --color-primary: #93a6ff;
+  --color-primary-strong: #bcc8ff;
+  --color-primary-soft: #1f2850;
+  --color-primary-soft-hover: #28335f;
+  --color-accent: #ff9a8f;
+  --color-accent-soft: #3a1f23;
+
+  --color-solid: #3a52d4;
+  --color-solid-hover: #2e44b8;
+  --color-solid-strong: #2e44b8;
+  --color-on-solid: #ffffff;
+
+  --color-success: #5fd39a;
+  --color-success-strong: #8ae3b6;
+  --color-success-soft: #123022;
+  --color-success-border: #2c6b4b;
+  --color-danger: #ff8f86;
+  --color-danger-strong: #ffb4ad;
+  --color-danger-soft: #3a1c1f;
+  --color-warning-soft: #33290f;
+  --color-warning-border: #6b5520;
+  --color-focus: #bcc8ff;
+
+  --color-chip-easy-bg: #123022;
+  --color-chip-easy-fg: #8ae3b6;
+  --color-chip-medium-bg: #1f2850;
+  --color-chip-medium-fg: #bcc8ff;
+  --color-chip-challenge-bg: #3a1c1f;
+  --color-chip-challenge-fg: #ffb4ad;
+
+  --color-code-bg: #111625;
+  --color-inline-code-bg: #252c42;
+  --color-inline-code-fg: #e7eaf3;
+  --color-header-bg: rgba(13, 17, 28, 0.82);
+  --color-backdrop: rgba(0, 0, 0, 0.6);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 18px 48px rgba(0, 0, 0, 0.6);
 }
 
 *,
@@ -92,12 +175,6 @@ table {
   background-color: transparent;
 }
 
-@media only screen and (max-width: 500px) {
-  table {
-    table-layout: fixed;
-  }
-}
-
 /* ---------- Focus: always visible for keyboard users ---------- */
 :focus-visible {
   outline: 3px solid var(--color-focus);
@@ -122,8 +199,8 @@ table {
   z-index: 10000;
   padding: 0.75rem 1.25rem;
   border-radius: var(--radius-sm);
-  background: var(--color-primary-strong);
-  color: #fff !important;
+  background: var(--color-solid-strong);
+  color: var(--color-on-solid) !important;
   font-weight: 600;
   text-decoration: none;
 }
@@ -208,8 +285,9 @@ a:hover {
   color: var(--color-primary-strong);
 }
 
-p a,
-li a {
+/* Links in the text; menus and cards style their own links */
+.content-area article p a:not(nav a),
+.content-area article li a:not(nav a) {
   color: var(--color-primary) !important;
   text-decoration: underline;
   text-decoration-thickness: 1px;
@@ -217,8 +295,8 @@ li a {
   transition: text-decoration-thickness 0.15s, color 0.15s;
 }
 
-p a:hover,
-li a:hover {
+.content-area article p a:not(nav a):hover,
+.content-area article li a:not(nav a):hover {
   color: var(--color-primary-strong) !important;
   text-decoration-thickness: 2px;
 }
@@ -256,12 +334,12 @@ code {
 
 .gatsby-highlight code,
 .gatsby-highlight pre {
-  background-color: var(--color-surface) !important;
+  background-color: var(--color-code-bg) !important;
 }
 
 :not(pre) > code[class*="language-"] {
-  background-color: var(--color-surface-muted) !important;
-  color: #1b2233 !important;
+  background-color: var(--color-inline-code-bg) !important;
+  color: var(--color-inline-code-fg) !important;
   border-radius: 4px;
   padding: 0.1em 0.35em !important;
   white-space: pre-wrap;
@@ -326,4 +404,137 @@ code {
 /* Room for the floating Python button at the end of the page */
 .content-area {
   padding-bottom: 6rem !important;
+}
+
+
+/* ---------- Code blocks ---------- */
+.gatsby-highlight pre[class*="language-"] {
+  padding: 1rem 1.1rem;
+  padding-top: 2.6rem;
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+
+.code-actions {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  display: flex;
+  gap: 0.4rem;
+}
+
+.gatsby-highlight .code-actions .try-in-playground {
+  position: static;
+}
+
+.copy-code {
+  padding: 0.3rem 0.75rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  opacity: 0.85;
+}
+
+.copy-code:hover,
+.copy-code:focus-visible {
+  opacity: 1;
+  color: var(--color-text);
+  background: var(--color-surface-muted);
+}
+
+.code-language {
+  position: absolute;
+  top: 0.75rem;
+  left: 1rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+
+/* Prism tokens that read well on both themes */
+[data-theme="dark"] code[class*="language-"],
+[data-theme="dark"] pre[class*="language-"] {
+  color: #e7eaf3;
+  text-shadow: none;
+}
+[data-theme="dark"] .token.comment,
+[data-theme="dark"] .token.prolog,
+[data-theme="dark"] .token.doctype,
+[data-theme="dark"] .token.cdata {
+  color: #94a0b8;
+}
+[data-theme="dark"] .token.punctuation {
+  color: #c3cad9;
+}
+[data-theme="dark"] .token.property,
+[data-theme="dark"] .token.tag,
+[data-theme="dark"] .token.boolean,
+[data-theme="dark"] .token.number,
+[data-theme="dark"] .token.constant,
+[data-theme="dark"] .token.symbol {
+  color: #ffb38a;
+}
+[data-theme="dark"] .token.selector,
+[data-theme="dark"] .token.attr-name,
+[data-theme="dark"] .token.string,
+[data-theme="dark"] .token.char,
+[data-theme="dark"] .token.builtin {
+  color: #9be59b;
+}
+[data-theme="dark"] .token.operator,
+[data-theme="dark"] .token.entity,
+[data-theme="dark"] .token.url {
+  color: #e7eaf3;
+  background: none;
+}
+[data-theme="dark"] .token.atrule,
+[data-theme="dark"] .token.attr-value,
+[data-theme="dark"] .token.keyword {
+  color: #8fb8ff;
+}
+[data-theme="dark"] .token.function,
+[data-theme="dark"] .token.class-name {
+  color: #f5a8d8;
+}
+[data-theme="dark"] .token.regex,
+[data-theme="dark"] .token.important,
+[data-theme="dark"] .token.variable {
+  color: #ffd479;
+}
+
+/* Diagrams have a white background: keep them readable in dark mode */
+[data-theme="dark"] .content-area article img[src$=".svg"] {
+  background: #ffffff;
+  padding: 0.5rem;
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--color-border);
+}
+
+blockquote {
+  margin: 1.5rem 0;
+  padding: 0.75rem 1.25rem;
+  border-left: 4px solid var(--color-border-strong);
+  background: var(--color-surface-muted);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  color: var(--color-text-muted);
+}
+
+blockquote p {
+  margin: 0;
+  color: inherit;
+}
+
+::selection {
+  background: var(--color-primary-soft-hover);
 }
