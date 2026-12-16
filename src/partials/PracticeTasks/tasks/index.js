@@ -18,8 +18,8 @@ const tasksByPart = {
 
 // The page where each part's practice tasks are
 export const practicePagePath = {
-  1: "/part-1/6-practice-tasks",
-  2: "/part-2/5-practice-tasks",
+  1: "/part-1/12-practice-tasks",
+  2: "/part-2/6-practice-tasks",
   4: "/part-4/5-practice-tasks",
   5: "/part-5/7-practice-tasks",
   6: "/part-6/5-practice-tasks",

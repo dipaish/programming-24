@@ -29,15 +29,30 @@ exports.createSchemaCustomization = ({ actions }) => {
   `)
 }
 
-exports.createPages = ({ actions, graphql }) => {
-  const { createPage, createRedirect } = actions
+// Pages that have moved: old address -> new address. The old addresses
+// keep working (bookmarks, links from elsewhere) and forward to the new ones.
+const movedPages = {
+  "/part-1/1-getting-started": "/part-1/1-introduction",
+  "/part-1/2-information-from-the-user": "/part-1/9-user-input",
+  "/part-1/3-more-about-variables": "/part-1/7-variables",
+  "/part-1/4-arithmetic-operations": "/part-1/10-operators",
+  "/part-1/5-conditional-statements": "/part-1/11-if-statements",
+  "/part-1/6-practice-tasks": "/part-1/12-practice-tasks",
+  "/part-2/1-programming-terminology": "/part-2/1-expressions-and-functions",
+  "/part-2/2-else-elif": "/part-2/3-if-elif-else",
+  "/part-2/3-combining-conditions": "/part-2/4-logical-operators",
+  "/part-2/4-simple-loops": "/part-2/5-while-loops",
+  "/part-2/5-practice-tasks": "/part-2/6-practice-tasks",
+}
 
-  // createRedirect({
-  //   fromPath: `/osa-1/4-muuttujat`,
-  //   isPermanent: true,
-  //   redirectInBrowser: true,
-  //   toPath: `/osa-1/4-laskentaa`,
-  // })
+exports.createPages = ({ actions, graphql }) => {
+  const { createPage } = actions
+
+  const redirectTemplate = path.resolve(`src/templates/RedirectTemplate.js`)
+  Object.entries(movedPages).forEach(([from, to]) =>
+    createPage({ path: from, component: redirectTemplate, context: { to } }),
+  )
+
 
   const courseMaterialTemplate = path.resolve(
     `src/templates/CourseContentTemplate.js`,

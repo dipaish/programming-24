@@ -11,8 +11,8 @@ Every part of the course ends with a set of practice tasks. You can solve them d
 
 Your code and progress are saved in the browser you use, so you can come back to the tasks later.
 
-- [Part 1: Practice tasks](/part-1/6-practice-tasks): printing, input, variables, arithmetic, `if`
-- [Part 2: Practice tasks](/part-2/5-practice-tasks): `elif`, combined conditions, `while` loops
+- [Part 1: Practice tasks](/part-1/12-practice-tasks): printing, input, variables, arithmetic, `if`
+- [Part 2: Practice tasks](/part-2/6-practice-tasks): `elif`, combined conditions, `while` loops
 - [Part 3: Checklist](/part-3/4-practice-tasks): version control with Git and GitHub
 - [Part 4: Practice tasks](/part-4/5-practice-tasks): strings, nested loops, functions
 - [Part 5: Practice tasks](/part-5/7-practice-tasks): return values, lists, `for` loops, f-strings
