@@ -11,6 +11,7 @@
 // see docs/scores-setup.md. Firebase is loaded from Google's CDN only when
 // the feature is on, so it adds nothing to the site when it is off.
 import CourseSettings from "../../course-settings"
+import tasksByPart from "../partials/PracticeTasks/tasks"
 
 const FIREBASE_VERSION = "11.10.0"
 const CDN = `https://www.gstatic.com/firebasejs/${FIREBASE_VERSION}`
@@ -193,6 +194,12 @@ export async function recordSolved({ taskId, part, code }) {
   return true
 }
 
+// Part of each task, for progress saved before the part was stored with it
+const partOfTask = {}
+Object.entries(tasksByPart).forEach(([part, tasks]) =>
+  tasks.forEach((t) => (partOfTask[t.id] = Number(part))),
+)
+
 const readLocal = () => {
   const out = {}
   for (let i = 0; i < window.localStorage.length; i++) {
@@ -240,9 +247,10 @@ async function syncProgress() {
 
   const missing = {}
   Object.entries(local).forEach(([id, value]) => {
-    if (value && value.solved && !remote[id] && value.part !== undefined) {
+    const part = value && value.part !== undefined ? value.part : partOfTask[id]
+    if (value && value.solved && !remote[id] && part !== undefined) {
       missing[id] = {
-        part: Number(value.part),
+        part: Number(part),
         solvedAt: Date.now(),
         code: value.solvedCode || value.code || "",
       }
