@@ -1,9 +1,8 @@
 import React from "react"
 import styled from "styled-components"
 import { Link } from "gatsby"
-import LoginControls from "./LoginControls"
+import AccountControls from "./AccountControls"
 import withSimpleErrorBoundary from "../util/withSimpleErrorBoundary"
-import { withLoginStateContext } from "../contexes/LoginStateContext"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import { faBars } from "@fortawesome/free-solid-svg-icons"
 import CourseSettings from "../../course-settings"
@@ -105,9 +104,9 @@ const TopBar = ({ mobileMenuOpen, toggleMobileMenu }) => (
     </MenuButton>
     <Title to="/">{CourseSettings.subtitle}</Title>
     <Actions>
-      <LoginControls />
+      <AccountControls />
     </Actions>
   </TopBarContainer>
 )
 
-export default withSimpleErrorBoundary(withLoginStateContext(TopBar))
+export default withSimpleErrorBoundary(TopBar)

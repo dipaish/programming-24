@@ -20,11 +20,11 @@ ready.then(
   (err) => self.postMessage({ type: "load-error", error: String(err) })
 );
 self.onmessage = async (event) => {
-  const { id, code, inputs, after, asMain, setup } = event.data;
+  const { id, code, inputs, after, asMain, setup, echo } = event.data;
   try {
     const py = await ready;
     const run = py.globals.get("__practice_run");
-    const json = run(code, JSON.stringify(inputs || []), after || "", asMain, setup || "");
+    const json = run(code, JSON.stringify(inputs || []), after || "", asMain, setup || "", !!echo);
     run.destroy();
     self.postMessage({ type: "result", id, result: JSON.parse(json) });
   } catch (err) {
@@ -98,15 +98,23 @@ class PythonRunner {
   }
 
   // Runs one program. Jobs are queued so only one program runs at a time.
-  run({ code, inputs = [], after = "", asMain = true, setup = "", timeoutMs }) {
+  run({
+    code,
+    inputs = [],
+    after = "",
+    asMain = true,
+    setup = "",
+    echo = false,
+    timeoutMs,
+  }) {
     const job = this.queue.then(() =>
-      this.runNow({ code, inputs, after, asMain, setup, timeoutMs }),
+      this.runNow({ code, inputs, after, asMain, setup, echo, timeoutMs }),
     )
     this.queue = job.catch(() => {})
     return job
   }
 
-  async runNow({ code, inputs, after, asMain, setup, timeoutMs }) {
+  async runNow({ code, inputs, after, asMain, setup, echo, timeoutMs }) {
     await this.start()
     const id = this.nextId++
     return new Promise((resolve) => {
@@ -119,7 +127,7 @@ class PythonRunner {
         clearTimeout(timer)
         resolve(result)
       })
-      this.worker.postMessage({ id, code, inputs, after, asMain, setup })
+      this.worker.postMessage({ id, code, inputs, after, asMain, setup, echo })
     })
   }
 }

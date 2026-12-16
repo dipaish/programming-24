@@ -35,4 +35,12 @@ Students can solve the practice tasks directly on the course page: Python runs i
   The script runs every reference solution against its checks using the same harness as the browser, and makes sure the starter code does not already pass.
 - Reference solutions are hidden from students. Set `showPracticeSolutions: true` in `course-settings.js` to show them.
 
-The checks run in the student's own browser, so they are meant for self-study and feedback, not for grading.
+The checks run in the student's own browser. When score recording is on, the teacher page can re-run every stored solution, so grades can be based on verified results.
+
+## Python playground
+
+Every page has a **Python** button (bottom right) that opens a panel for trying out code while reading. Every Python example in the material has a **Try it** button that loads it into the panel. Examples written for the `>>>` console run in *console mode*, which prints the value of each expression like the console does.
+
+## Recording scores
+
+Students can sign in with their GitHub account so that solved practice tasks are recorded in Firebase, and teachers can see and export the scores on the `/teacher` page. Several courses can share one Firebase project, each with its own `scoresCourseId` and teacher list. The feature is off until it is configured: see [docs/scores-setup.md](docs/scores-setup.md). The security rules are in [`firestore.rules`](firestore.rules).

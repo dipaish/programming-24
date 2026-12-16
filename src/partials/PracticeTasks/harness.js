@@ -3,9 +3,24 @@
 // `bin/check-practice-tasks.mjs` script that validates the task tests.
 
 export const PY_HARNESS = String.raw`
-import sys, io, os, json, traceback, linecache, tempfile
+import sys, io, os, json, traceback, linecache, tempfile, ast
 
-def __practice_run(code, inputs_json, after, as_main, setup=""):
+def __practice_compile(src, name, echo):
+    # echo=True behaves like the Python console: the value of a top-level
+    # expression is printed (unless it is None)
+    if not echo:
+        return compile(src, name, "exec")
+    tree = ast.parse(src, name)
+    body = []
+    for node in tree.body:
+        if isinstance(node, ast.Expr):
+            call = ast.Call(func=ast.Name(id="__practice_echo", ctx=ast.Load()), args=[node.value], keywords=[])
+            node = ast.copy_location(ast.Expr(value=call), node)
+        body.append(node)
+    tree.body = body
+    return compile(ast.fix_missing_locations(tree), name, "exec")
+
+def __practice_run(code, inputs_json, after, as_main, setup="", echo=False):
     # every run gets its own empty working directory (for file tasks)
     os.chdir(tempfile.mkdtemp())
     if setup:
@@ -41,12 +56,17 @@ def __practice_run(code, inputs_json, after, as_main, setup=""):
     for name, src in (("<your code>", code), ("<test>", after or "")):
         linecache.cache[name] = (len(src), None, [l + "\n" for l in src.splitlines()], name)
 
-    g = {"__name__": "__main__" if as_main else "__practice__", "__builtins__": __builtins__, "input": _input}
+    def _echo(value):
+        if value is not None:
+            print(repr(value))
+
+    g = {"__name__": "__main__" if as_main else "__practice__", "__builtins__": __builtins__,
+         "input": _input, "__practice_echo": _echo}
     old_out, old_err = sys.stdout, sys.stderr
     sys.stdout = sys.stderr = _Tee()
     error = None
     try:
-        exec(compile(code, "<your code>", "exec"), g)
+        exec(__practice_compile(code, "<your code>", echo), g)
         if after:
             exec(compile(after, "<test>", "exec"), g)
     except SystemExit:

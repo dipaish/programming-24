@@ -2,14 +2,13 @@ import React, { Fragment } from "react"
 import { graphql } from "gatsby"
 import styled from "styled-components"
 import rehypeReact from "rehype-react"
-import { navigate, Link } from "gatsby"
+import { Link } from "gatsby"
 import { Helmet } from "react-helmet"
 
 import Layout from "./Layout"
 
 import getNamedPartials from "../partials"
 import CoursePageFooter from "../components/CoursePageFooter"
-import { getCachedUserDetails } from "../services/moocfi"
 import "./remark.css"
 import PagesContext from "../contexes/PagesContext"
 import LoginStateContext, {
@@ -17,7 +16,6 @@ import LoginStateContext, {
 } from "../contexes/LoginStateContext"
 import Container from "../components/Container"
 
-import { loggedIn } from "../services/moocfi"
 import { capitalizeFirstLetter } from "../util/strings"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import { faArrowLeft as icon } from "@fortawesome/free-solid-svg-icons"
@@ -68,16 +66,6 @@ export default class CourseContentTemplate extends React.Component {
       setTimeout(() => {
         tryToScrollToSelector(selector)
       }, 2000)
-    }
-
-    if (!loggedIn()) {
-      return
-    }
-
-    let userInfo = await getCachedUserDetails()
-    const research = userInfo?.extra_fields?.research
-    if (research === undefined) {
-      navigate("/missing-info")
     }
   }
 

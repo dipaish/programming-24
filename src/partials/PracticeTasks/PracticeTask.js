@@ -13,9 +13,10 @@ import {
 } from "@fortawesome/free-solid-svg-icons"
 import CodeEditor from "./CodeEditor"
 import { getRunner } from "./pythonRunner"
-import { evaluateTest, checkRequirements } from "./checker"
+import { runTaskChecks } from "./runChecks"
 import { renderMarkdown, renderTranscript } from "./miniMarkdown"
 import CourseSettings from "../../../course-settings"
+import { recordSolved } from "../../services/scores"
 
 const STORAGE_PREFIX = "practice-task:"
 
@@ -69,7 +70,7 @@ const Header = styled.header`
   }
 `
 
-const Number = styled.span`
+const TaskNumber = styled.span`
   display: inline-grid;
   place-items: center;
   width: 2.1rem;
@@ -336,6 +337,10 @@ const PracticeTask = ({ task, index, part, onSolvedChange }) => {
     }
     setSolved(!!saved.solved)
     loadedRef.current = true
+    // progress may arrive from the student's account after signing in
+    const onSync = () => setSolved(!!loadSaved(task.id).solved)
+    window.addEventListener("practice-progress-synced", onSync)
+    return () => window.removeEventListener("practice-progress-synced", onSync)
   }, [task.id])
 
   useEffect(() => {
@@ -373,28 +378,17 @@ const PracticeTask = ({ task, index, part, onSolvedChange }) => {
     setRunResult(null)
     setTestResults({ pending: true })
     try {
-      const req = checkRequirements(task, code)
-      const results = []
-      for (const test of task.tests || []) {
-        const result = await runner.run({
-          code,
-          inputs: test.input || [],
-          after: test.after || "",
-          setup: test.setup || task.setup || "",
-          asMain: !test.after,
-        })
-        results.push({
-          test,
-          result,
-          verdict: evaluateTest(test, result, task),
-        })
-      }
-      const allPassed = req.passed && results.every((r) => r.verdict.passed)
-      setTestResults({ results, requirement: req, allPassed })
-      if (allPassed && !solved) {
+      const checked = await runTaskChecks(task, code)
+      const { allPassed } = checked
+      setTestResults(checked)
+      if (allPassed) {
         setSolved(true)
-        save(task.id, { solved: true })
+        save(task.id, { solved: true, part: Number(part), solvedCode: code })
         onSolvedChange && onSolvedChange(task.id, true)
+        recordSolved({ taskId: task.id, part, code }).then(
+          (saved) => setTestResults((prev) => prev && { ...prev, saved }),
+          () => setTestResults((prev) => prev && { ...prev, saveError: true }),
+        )
       }
     } catch (e) {
       setTestResults({ loadError: String(e.message || e) })
@@ -441,7 +435,7 @@ const PracticeTask = ({ task, index, part, onSolvedChange }) => {
   return (
     <Card id={baseId} solved={solved} aria-labelledby={`${baseId}-title`}>
       <Header>
-        <Number aria-hidden="true">{index + 1}</Number>
+        <TaskNumber aria-hidden="true">{index + 1}</TaskNumber>
         <h2 id={`${baseId}-title`}>
           <span className="visually-hidden">Task {index + 1}: </span>
           {task.title}
@@ -604,12 +598,23 @@ const PracticeTask = ({ task, index, part, onSolvedChange }) => {
                     aria-hidden="true"
                   />
                   {testResults.allPassed
-                    ? "Well done! All checks passed."
+                    ? `Well done! All checks passed.${
+                        testResults.saved
+                          ? " Your result has been saved to your account."
+                          : ""
+                      }`
                     : `${
                         testResults.results.filter((r) => r.verdict.passed)
                           .length
                       } of ${testResults.results.length} checks passed.`}
                 </Summary>
+                {testResults.saveError && (
+                  <p role="alert">
+                    Your result could not be saved to your account right now. It
+                    is kept in this browser and will be saved the next time you
+                    sign in.
+                  </p>
+                )}
                 {!testResults.requirement.passed && (
                   <TestList>
                     <TestItem passed={false}>
