@@ -1,7 +1,6 @@
 import React, { Fragment } from "react"
 import styled from "styled-components"
 
-import { CircularProgress } from "@material-ui/core"
 import withSimpleErrorBoundary from "../util/withSimpleErrorBoundary"
 
 const LoadingWrapper = styled.div`
@@ -17,11 +16,29 @@ const LoadingWrapper = styled.div`
   `}
 `
 
+const Spinner = styled.div`
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 4px solid var(--color-border);
+  border-top-color: var(--color-primary);
+  border-radius: 50%;
+  animation: loading-spin 0.8s linear infinite;
+
+  @keyframes loading-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    animation-duration: 3s;
+  }
+`
+
 const Loading = ({ children, loading = true, heightHint = "500px" }) => {
   if (loading) {
     return (
       <LoadingWrapper heightHint={heightHint}>
-        <CircularProgress />
+        <Spinner role="status" aria-label="Loading" />
       </LoadingWrapper>
     )
   }

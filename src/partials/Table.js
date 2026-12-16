@@ -1,40 +1,53 @@
 import React from "react"
 import styled from "styled-components"
-import Paper from "@material-ui/core/Paper"
-
-import MaterialTable from "@material-ui/core/Table"
-import MaterialTableBody from "@material-ui/core/TableBody"
-import MaterialTableCell from "@material-ui/core/TableCell"
-import MaterialTableHead from "@material-ui/core/TableHead"
-import MaterialTableRow from "@material-ui/core/TableRow"
 import withSimpleErrorBoundary from "../util/withSimpleErrorBoundary"
 
-const StyledTableCell = styled(MaterialTableCell)`
-  padding: 1rem !important;
+const Wrapper = styled.div`
+  overflow-x: auto;
+  margin: 1.5rem 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+`
+
+const StyledTable = styled.table`
+  width: 100%;
+  margin: 0;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 1rem;
+    border-bottom: 1px solid var(--color-border);
+    text-align: left;
+    vertical-align: top;
+  }
+  thead th {
+    background: var(--color-surface-muted);
+    font-weight: 700;
+  }
+  tbody tr:last-child td,
+  tbody tr:last-child th {
+    border-bottom: 0;
+  }
 `
 
 export const Table = withSimpleErrorBoundary((props) => (
-  <Paper>
-    <MaterialTable {...props} />
-  </Paper>
+  <Wrapper>
+    <StyledTable {...props} />
+  </Wrapper>
 ))
 
 export const TableBody = withSimpleErrorBoundary((props) => (
-  <MaterialTableBody {...props} />
+  <tbody {...props} />
 ))
 
-export const TableCell = withSimpleErrorBoundary((props) => (
-  <StyledTableCell {...props} />
-))
+export const TableCell = withSimpleErrorBoundary((props) => <td {...props} />)
 
-export const TableTh = withSimpleErrorBoundary((props) => (
-  <StyledTableCell component="th" {...props} />
-))
+export const TableTh = withSimpleErrorBoundary((props) => <th {...props} />)
 
 export const TableHead = withSimpleErrorBoundary((props) => (
-  <MaterialTableHead {...props} />
+  <thead {...props} />
 ))
 
-export const TableRow = withSimpleErrorBoundary((props) => (
-  <MaterialTableRow {...props} />
-))
+export const TableRow = withSimpleErrorBoundary((props) => <tr {...props} />)

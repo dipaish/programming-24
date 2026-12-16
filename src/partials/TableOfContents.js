@@ -1,11 +1,13 @@
 import React, { Component } from "react"
 import Loading from "../components/Loading"
 import styled from "styled-components"
-import { Paper } from "@material-ui/core"
 import { normalizeExerciseId } from "../util/strings"
 import { withTranslation } from "react-i18next"
 
-const TableOfContentsWrapper = styled(Paper)`
+const TableOfContentsWrapper = styled.nav`
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
   padding: 1rem;
   margin: 2rem 0;
 `

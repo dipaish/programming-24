@@ -1,16 +1,11 @@
 import React from "react"
 import styled from "styled-components"
 
-import { Motion, spring } from "react-motion"
-
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import { faCaretRight } from "@fortawesome/free-solid-svg-icons"
 import { trackElementHeight } from "../../util/trackHeight"
-import GatsbyLink from "gatsby-link"
-import { Location } from "@reach/router"
-import Avatar from "@material-ui/core/Avatar"
-import Chip from "@material-ui/core/Chip"
-import Divider from "@material-ui/core/Divider"
+import { Link as GatsbyLink } from "gatsby"
+import { Location } from "@gatsbyjs/reach-router"
 
 import { faUnlockAlt as icon } from "@fortawesome/free-solid-svg-icons"
 import withSimpleErrorBoundary from "../../util/withSimpleErrorBoundary"
@@ -83,16 +78,26 @@ const StyledIcon = styled(FontAwesomeIcon)`
   margin-right: 0.5em;
   margin-left: 0.5em;
   transform: rotate(calc(var(--open-ratio) * 90deg));
+  transition: transform 0.2s ease;
 `
 
-const StyledChip = styled(Chip)`
-  span {
-    width: 6.5em;
-  }
+// "Coming soon" label for pages that are not published yet
+const UpcomingBadge = styled.span`
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-left: 0.5rem;
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  background: var(--color-surface-muted);
+  font-size: 0.8rem;
+  white-space: nowrap;
 `
 
-const StyledDivider = styled(Divider)`
-  margin: 1em 0.5rem !important;
+const StyledDivider = styled.hr`
+  margin: 1em 0.5rem;
+  border: 0;
+  border-top: 1px solid var(--color-border);
 `
 
 const Centered = styled.li`
@@ -105,6 +110,9 @@ const Centered = styled.li`
   text-transform: uppercase;
   color: var(--color-text-muted);
 `
+
+// 1 when a section's children are shown, 0 when they are hidden
+const OpenRatio = ({ open, children }) => children(open ? 1 : 0)
 
 class TreeViewItem extends React.Component {
   constructor(props) {
@@ -149,12 +157,8 @@ class TreeViewItem extends React.Component {
             const exact =
               normalise(location.pathname) === normalise(this.props.item.path)
             return (
-              <Motion
-                style={{
-                  openRatio: spring(this.state.childrenVisible ? 1 : 0),
-                }}
-              >
-                {({ openRatio }) => (
+              <OpenRatio open={this.state.childrenVisible}>
+                {(openRatio) => (
                   <li style={{ listStyle: "none" }}>
                     <ItemTitleWrapper
                       className={`nav-item-${this.props.item.title
@@ -177,21 +181,17 @@ class TreeViewItem extends React.Component {
                         <ListItem onClick={this.onClick}>
                           <ListItemLabel>{this.props.item.title}</ListItemLabel>
                           {this.props.item.tba && (
-                            <StyledChip
-                              avatar={
-                                <Avatar>
-                                  <FontAwesomeIcon icon={icon} />
-                                </Avatar>
-                              }
-                              label={this.props.item.tba}
-                            />
+                            <UpcomingBadge>
+                              <FontAwesomeIcon icon={icon} aria-hidden="true" />
+                              {this.props.item.tba}
+                            </UpcomingBadge>
                           )}
                         </ListItem>
                       </LinkWrapper>
                     </ItemTitleWrapper>
                     {this.props.item.children && (
                       <ChildrenList
-                        innerRef={this.childrenListRef}
+                        ref={this.childrenListRef}
                         style={{ "--open-ratio": `${openRatio}` }}
                       >
                         {this.props.item.children.map((i) => (
@@ -201,7 +201,7 @@ class TreeViewItem extends React.Component {
                     )}
                   </li>
                 )}
-              </Motion>
+              </OpenRatio>
             )
           }}
         </Location>

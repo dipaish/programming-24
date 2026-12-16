@@ -6,6 +6,29 @@
 
 const path = require("path")
 
+// The front matter fields of the material pages (see README.md). Declared
+// here so that queries work even when no page uses an optional field.
+exports.createSchemaCustomization = ({ actions }) => {
+  actions.createTypes(`
+    type MarkdownRemark implements Node {
+      frontmatter: Frontmatter
+    }
+    type Frontmatter {
+      path: String
+      title: String
+      hidden: Boolean
+      overview: Boolean
+      information_page: Boolean
+      course_info_page: Boolean
+      banner: Boolean
+      hide_in_sidebar: Boolean
+      sidebar_priority: Int
+      separator_after: String
+      upcoming: String
+    }
+  `)
+}
+
 exports.createPages = ({ actions, graphql }) => {
   const { createPage, createRedirect } = actions
 
@@ -26,14 +49,12 @@ exports.createPages = ({ actions, graphql }) => {
 
   const infoPageTemplate = path.resolve(`src/templates/InfoPageTemplate.js`)
 
-  const vocabularyTemplate = path.resolve(`src/templates/VocabularyTemplate.js`)
-
   const courseInfoTemplate = path.resolve(`src/templates/CourseInfoTemplate.js`)
 
   const query = `
   {
     allMarkdownRemark(
-      sort: { order: DESC, fields: [frontmatter___path] }
+      sort: { frontmatter: { path: DESC } }
       limit: 1000${
         process.env.NODE_ENV === "production"
           ? `, filter: { frontmatter: { hidden: { ne: true } } }`
@@ -50,7 +71,6 @@ exports.createPages = ({ actions, graphql }) => {
             upcoming
             hide_in_sidebar
             sidebar_priority
-            vocabulary_page
             course_info_page
           }
         }
@@ -77,9 +97,6 @@ exports.createPages = ({ actions, graphql }) => {
       if (node.frontmatter.information_page) {
         template = infoPageTemplate
       }
-      if (node.frontmatter.vocabulary_page) {
-        template = vocabularyTemplate
-      }
       if (node.frontmatter.course_info_page) {
         template = courseInfoTemplate
       }
@@ -90,7 +107,9 @@ exports.createPages = ({ actions, graphql }) => {
       createPage({
         path: node.frontmatter.path,
         component: template,
-        context: {}, // additional data can be passed via context
+        // Gatsby adds a trailing slash to the page path; the page query
+        // looks the page up by the path written in its frontmatter.
+        context: { pagePath: node.frontmatter.path },
       })
     })
   })

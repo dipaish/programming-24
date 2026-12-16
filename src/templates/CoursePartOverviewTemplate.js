@@ -9,9 +9,6 @@ import Layout from "./Layout"
 import getNamedPartials from "../partials"
 import "./remark.css"
 import PagesContext from "../contexes/PagesContext"
-import LoginStateContext, {
-  LoginStateContextProvider,
-} from "../contexes/LoginStateContext"
 import Container from "../components/Container"
 
 const ContentWrapper = styled.div`
@@ -26,14 +23,11 @@ const ContentWrapper = styled.div`
 const Title = styled.h1``
 
 export default class CoursePartOverviewTemplate extends React.Component {
-  static contextType = LoginStateContext
-
   render() {
     const { data } = this.props
     const { frontmatter, htmlAst } = data.page
     const allPages = data.allPages.edges.map((o) => {
       const res = o.node?.frontmatter
-      res.exercises = o.node?.moocfiExercises
       return res
     })
     const partials = getNamedPartials()
@@ -54,26 +48,24 @@ export default class CoursePartOverviewTemplate extends React.Component {
         }}
       >
         <Helmet title={frontmatter.title} />
-        <LoginStateContextProvider>
-          <Layout>
-            <Fragment>
-              <Container>
-                <ContentWrapper>
-                  <Title>{frontmatter.title}</Title>
-                  {renderAst(htmlAst)}
-                </ContentWrapper>
-              </Container>
-            </Fragment>
-          </Layout>
-        </LoginStateContextProvider>
+        <Layout>
+          <Fragment>
+            <Container>
+              <ContentWrapper>
+                <Title>{frontmatter.title}</Title>
+                {renderAst(htmlAst)}
+              </ContentWrapper>
+            </Container>
+          </Fragment>
+        </Layout>
       </PagesContext.Provider>
     )
   }
 }
 
 export const pageQuery = graphql`
-  query ($path: String!) {
-    page: markdownRemark(frontmatter: { path: { eq: $path } }) {
+  query ($pagePath: String!) {
+    page: markdownRemark(frontmatter: { path: { eq: $pagePath } }) {
       htmlAst
       html
       frontmatter {
@@ -89,11 +81,6 @@ export const pageQuery = graphql`
           frontmatter {
             path
             title
-          }
-          moocfiExercises {
-            id
-            type
-            parentPagePath
           }
         }
       }

@@ -9,7 +9,6 @@ import Layout from "./Layout"
 import getNamedPartials from "../partials"
 
 import "./remark.css"
-import { LoginStateContextProvider } from "../contexes/LoginStateContext"
 import Container from "../components/Container"
 import Banner from "../components/Banner"
 import PagesContext from "../contexes/PagesContext"
@@ -38,19 +37,17 @@ export default class InfoPageTemplate extends React.Component {
             current: { frontmatter: frontmatter, filePath: filePath },
           }}
         >
-          <LoginStateContextProvider>
-            <Layout>
-              <Fragment>
-                {frontmatter.banner && <Banner />}
-                <Container>
-                  <ContentWrapper>
-                    <h1>{frontmatter.title}</h1>
-                    {renderAst(htmlAst)}
-                  </ContentWrapper>
-                </Container>
-              </Fragment>
-            </Layout>
-          </LoginStateContextProvider>
+          <Layout>
+            <Fragment>
+              {frontmatter.banner && <Banner />}
+              <Container>
+                <ContentWrapper>
+                  <h1>{frontmatter.title}</h1>
+                  {renderAst(htmlAst)}
+                </ContentWrapper>
+              </Container>
+            </Fragment>
+          </Layout>
         </PagesContext.Provider>
       </Fragment>
     )
@@ -58,8 +55,8 @@ export default class InfoPageTemplate extends React.Component {
 }
 
 export const pageQuery = graphql`
-  query ($path: String!) {
-    page: markdownRemark(frontmatter: { path: { eq: $path } }) {
+  query ($pagePath: String!) {
+    page: markdownRemark(frontmatter: { path: { eq: $pagePath } }) {
       htmlAst
       html
       frontmatter {

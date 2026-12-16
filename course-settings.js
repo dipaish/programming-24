@@ -4,13 +4,6 @@ const courseSettings = {
   siteUrl: "https://dipaish.github.io/programming-24/",
   githubUrl: "https://github.com/dipaish/programming-24",
   subtitle: "Fundamentals of Programming - Python",
-  slug: "laurea-python-laurea-spring-2025-Katja-Deepak",
-  organizationName: "laurea",
-  tmcCourse: "python-laurea-spring-2025-Katja-Deepak",
-  quizzesId: "0a8162e8-133a-4fa8-b619-4125cb92c6e0",
-  tmcOrganization: "laurea",
-  bannerPath: "banner.svg",
-  showExerciseDescriptionWhenNotLoggedIn: true,
   // Show the reference solutions of the in-browser practice tasks to students
   showPracticeSolutions: false,
   // Recording practice-task scores (see docs/scores-setup.md).
