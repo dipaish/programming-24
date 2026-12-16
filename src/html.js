@@ -12,6 +12,13 @@ export default class HTML extends React.Component {
             name="viewport"
             content="width=device-width, initial-scale=1, shrink-to-fit=no"
           />
+          {/* Set the colour theme before the page is drawn, so that it
+              doesn't flash white in dark mode */}
+          <script
+            dangerouslySetInnerHTML={{
+              __html: `(function(){try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.setAttribute("data-theme",t)}catch(e){}})()`,
+            }}
+          />
           {this.props.headComponents}
         </head>
         <body {...this.props.bodyAttributes}>

@@ -3,7 +3,7 @@ import styled from "styled-components"
 import withSimpleErrorBoundary from "../util/withSimpleErrorBoundary"
 import { withTranslation } from "react-i18next"
 
-const accentColor = "#CCC"
+const accentColor = "var(--color-border-strong)"
 
 const Wrapper = styled.div`
   padding 1rem;

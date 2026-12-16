@@ -56,12 +56,12 @@ hidden: false
 | Field | Meaning |
 | ----- | ------- |
 | `path` | The page's address. Links between pages use it, for example `[strings](/part-4/2-working-with-strings)`. |
-| `title` | Page title, also shown in the sidebar |
+| `title` | Page title, also shown in the sidebar. A part's title is "Part N - Topic", for example `Part 3 - Version Control` |
+| `description` | One sentence about a part, shown on its front page and in the course map on the home page (only in a part's `index.md`) |
 | `hidden` | `true` leaves the page out of the live site (it still shows in `npm run develop`) |
 | `overview` | `true` for a part's front page (`index.md`) |
 | `information_page` | `true` for pages outside the parts, such as the FAQ |
 | `sidebar_priority` | Order of the information pages in the sidebar (larger comes first) |
-| `separator_after` | Adds a sidebar heading with this text after the page |
 | `hide_in_sidebar` | `true` leaves the page out of the sidebar |
 
 Besides Markdown, pages can use these tags:

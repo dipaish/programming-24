@@ -35,8 +35,8 @@ const Body = styled.div`
 `
 
 const variantToColor = {
-  hint: "#2b4bcc",
-  learningObjectives: "#17794a",
+  hint: "var(--color-primary)",
+  learningObjectives: "var(--color-success)",
 }
 
 const variantToIcon = {

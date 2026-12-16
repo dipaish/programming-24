@@ -3,7 +3,8 @@ rules_version = '2';
 // Security rules for the practice-task scores (see docs/scores-setup.md).
 // One Firebase project can serve several courses:
 //   courses/{course}                  { name, teachers: [GitHub user IDs], teacherNames }
-//   courses/{course}/results/{uid}    one document per student
+//   courses/{course}/results/{uid}    one document per student: solved tasks
+//                                     and reading progress
 // Deploy with: firebase deploy --only firestore:rules
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -22,6 +23,18 @@ service cloud.firestore {
       return githubId() in [
         '1422859' // dipaish
       ];
+    }
+
+    // Reading progress: { visited: { page: time, ... }, last: { path, title, at } }
+    function validReading(data) {
+      return !('reading' in data)
+        || (data.reading is map
+            && data.reading.keys().hasOnly(['visited', 'last'])
+            && (!('visited' in data.reading)
+                || (data.reading.visited is map && data.reading.visited.size() <= 500))
+            && (!('last' in data.reading)
+                || (data.reading.last is map
+                    && data.reading.last.keys().hasOnly(['path', 'title', 'at']))));
     }
 
     function isTeacher(course) {
@@ -46,9 +59,14 @@ service cloud.firestore {
         allow create, update: if request.auth != null
           && request.auth.uid == uid
           && request.resource.data.keys().hasOnly(
-               ['name', 'email', 'githubId', 'username', 'updatedAt', 'tasks'])
+               ['name', 'email', 'githubId', 'username', 'updatedAt', 'tasks', 'reading',
+                'fullName'])
           && request.resource.data.tasks is map
-          && request.resource.data.tasks.size() <= 300;
+          && request.resource.data.tasks.size() <= 300
+          && validReading(request.resource.data)
+          && (!('fullName' in request.resource.data)
+              || (request.resource.data.fullName is string
+                  && request.resource.data.fullName.size() <= 80));
         allow delete: if isTeacher(course);
       }
     }

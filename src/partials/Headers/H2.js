@@ -1,17 +1,3 @@
-import React from "react"
-import { normalizeExerciseId } from "../../util/strings"
+import makeHeading from "./makeHeading"
 
-const H2 = ({ children }) => {
-  let text = "unknown heading"
-  try {
-    text = children.find((o) => typeof o === "string") || "unknown heading"
-  } catch (e) {}
-  const id = `${normalizeExerciseId(text)}`
-  return (
-    <h2 className="material-header" id={id}>
-      {children}
-    </h2>
-  )
-}
-
-export default H2
+export default makeHeading("h2")

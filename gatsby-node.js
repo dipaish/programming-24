@@ -16,6 +16,7 @@ exports.createSchemaCustomization = ({ actions }) => {
     type Frontmatter {
       path: String
       title: String
+      description: String
       hidden: Boolean
       overview: Boolean
       information_page: Boolean

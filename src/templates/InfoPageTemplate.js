@@ -11,6 +11,7 @@ import getNamedPartials from "../partials"
 import "./remark.css"
 import Container from "../components/Container"
 import Banner from "../components/Banner"
+import CourseMap from "../components/CourseMap"
 import PagesContext from "../contexes/PagesContext"
 
 const ContentWrapper = styled.article``
@@ -40,9 +41,15 @@ export default class InfoPageTemplate extends React.Component {
           <Layout>
             <Fragment>
               {frontmatter.banner && <Banner />}
+              {frontmatter.banner && <CourseMap />}
               <Container>
                 <ContentWrapper>
-                  <h1>{frontmatter.title}</h1>
+                  {/* With the banner, the banner holds the page's h1 */}
+                  {frontmatter.banner ? (
+                    <h2>{frontmatter.title}</h2>
+                  ) : (
+                    <h1>{frontmatter.title}</h1>
+                  )}
                   {renderAst(htmlAst)}
                 </ContentWrapper>
               </Container>

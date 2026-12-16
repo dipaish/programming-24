@@ -1,121 +1,158 @@
-import React from "react"
-import PagesContext from "../contexes/PagesContext"
-import { normalizeExerciseId, nthIndex } from "../util/strings"
+import React, { useContext } from "react"
 import { Link } from "gatsby"
 import styled from "styled-components"
-import { withTranslation } from "react-i18next"
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
+import {
+  faCheck,
+  faClock,
+  faListCheck,
+} from "@fortawesome/free-solid-svg-icons"
+import PagesContext from "../contexes/PagesContext"
+import useCourse from "../hooks/useCourse"
+import { useProgress, normalizePath } from "../util/progress"
 import withSimpleErrorBoundary from "../util/withSimpleErrorBoundary"
 
-const PagesList = styled.ol`
-  padding-left: 0;
+// <pages-in-this-section>: the sections of the current part as cards, with
+// their reading time and a tick for the ones already read.
+
+const List = styled.ol`
+  display: grid;
+  gap: 0.75rem;
   margin: 0;
+  padding: 0;
   list-style: none;
-  counter-reset: page;
 `
 
-const Page = styled.li`
-  margin: 0;
-  counter-increment: page;
-`
-
-const StyledLink = styled(Link)`
+const Card = styled(Link)`
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  padding: 0.7rem 0.85rem;
-  border-radius: 10px;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
   color: var(--color-text);
   text-decoration: none;
-  line-height: 1.35;
-  transition: background-color 0.15s;
-
-  &::before {
-    content: counter(page);
-    flex-shrink: 0;
-    display: inline-grid;
-    place-items: center;
-    width: 1.9rem;
-    height: 1.9rem;
-    border-radius: 999px;
-    background: var(--color-surface-muted);
-    color: var(--color-text-muted);
-    font-weight: 700;
-    font-size: 0.85rem;
-  }
+  transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
 
   &:hover {
     text-decoration: none;
     color: var(--color-text);
-    background-color: var(--color-surface-muted);
+    border-color: var(--color-primary);
+    box-shadow: var(--shadow);
+    transform: translateY(-1px);
   }
 
   &[aria-current="page"] {
+    border-color: var(--color-primary);
     background: var(--color-primary-soft);
-    color: var(--color-primary-strong);
-    font-weight: 600;
-  }
-
-  &[aria-current="page"]::before {
-    background: var(--color-primary);
-    color: #fff;
   }
 `
 
-const Title = styled.h2`
-  margin: 0 0 0.75rem;
-  font-size: 1.1rem;
+const Badge = styled.span`
+  flex-shrink: 0;
+  display: inline-grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 999px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: ${(p) =>
+    p.done ? "var(--color-success-soft)" : "var(--color-surface-muted)"};
+  color: ${(p) =>
+    p.done ? "var(--color-success-strong)" : "var(--color-text-muted)"};
+  border: 2px solid ${(p) => (p.done ? "var(--color-success)" : "transparent")};
 `
 
-const Card = styled.nav`
-  padding: 1.25rem;
-  margin-bottom: 2rem;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-sm);
+const Text = styled.span`
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+  flex: 1;
 `
 
-const PagesInThisSection = ({ style, t }) => (
-  <PagesContext.Consumer>
-    {(value) => {
-      const currentPath = value.current.frontmatter.path
-      let sectionPath = currentPath
-      const sectionSeparator = nthIndex(currentPath, "/", 2)
-      if (sectionSeparator !== -1) {
-        sectionPath = currentPath.substr(0, sectionSeparator)
-      }
+const Title = styled.span`
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.3;
+`
 
-      const sectionPages = value.all
-        .filter((o) => o.path.startsWith(`${sectionPath}/`))
-        .sort((a, b) => {
-          // Numeric order, so that "10-..." comes after "9-..."
-          return a.path.localeCompare(b.path, undefined, {
-            numeric: true,
-            sensitivity: "base",
-          })
-        })
+const Meta = styled.span`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
 
-      return (
-        <Card style={style} aria-label={t("inThisSection")}>
-          <Title>{t("inThisSection")}</Title>
-          <PagesList>
-            {sectionPages.map((page) => (
-              <Page key={`page-${normalizeExerciseId(page.title)}`}>
-                <StyledLink
-                  to={page.path}
-                  aria-current={page.path === currentPath ? "page" : undefined}
-                >
-                  {page.title}
-                </StyledLink>
-              </Page>
-            ))}
-          </PagesList>
-        </Card>
-      )
-    }}
-  </PagesContext.Consumer>
-)
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+`
 
-export default withTranslation("common")(
-  withSimpleErrorBoundary(PagesInThisSection),
-)
+const PagesInThisSection = () => {
+  const pages = useContext(PagesContext)
+  const { parts } = useCourse()
+  const progress = useProgress()
+  const currentPath = pages?.current?.frontmatter?.path || ""
+  const part = parts.find(
+    (p) => currentPath === p.path || currentPath.startsWith(`${p.path}/`),
+  )
+  if (!part) return null
+
+  return (
+    <nav aria-label={`Sections of Part ${part.number}`}>
+      <List>
+        {part.sections.map((s) => {
+          const read = progress.visited.has(normalizePath(s.path))
+          const isPractice = s.path === part.practicePath
+          const solved = progress.solved[part.number] || 0
+          return (
+            <li key={s.path}>
+              <Card
+                to={s.path}
+                aria-current={s.path === currentPath ? "page" : undefined}
+              >
+                <Badge done={read} aria-hidden="true">
+                  {read ? <FontAwesomeIcon icon={faCheck} /> : s.number}
+                </Badge>
+                <Text>
+                  <Title>
+                    <span className="visually-hidden">{s.number}. </span>
+                    {s.title}
+                    {read && <span className="visually-hidden"> (read)</span>}
+                  </Title>
+                  <Meta>
+                    {isPractice && part.taskCount > 0 ? (
+                      <span>
+                        <FontAwesomeIcon
+                          icon={faListCheck}
+                          aria-hidden="true"
+                        />
+                        {progress.ready
+                          ? `${solved} of ${part.taskCount} tasks solved`
+                          : `${part.taskCount} tasks`}
+                      </span>
+                    ) : (
+                      s.timeToRead > 0 && (
+                        <span>
+                          <FontAwesomeIcon icon={faClock} aria-hidden="true" />
+                          {s.timeToRead} min read
+                        </span>
+                      )
+                    )}
+                  </Meta>
+                </Text>
+              </Card>
+            </li>
+          )
+        })}
+      </List>
+    </nav>
+  )
+}
+
+export default withSimpleErrorBoundary(PagesInThisSection)

@@ -19,6 +19,7 @@ import "@fortawesome/fontawesome-svg-core/styles.css"
 import { config as fontAwesomeConfig } from "@fortawesome/fontawesome-svg-core"
 import Footer from "../components/Footer"
 import PythonPlayground from "../components/PythonPlayground"
+import CodeTools from "../components/CodeTools"
 import {
   MEDIUM_SIDEBAR_WIDTH,
   LARGE_SIDEBAR_WIDTH,
@@ -155,6 +156,7 @@ class Layout extends React.Component {
                   <ContentArea>{children}</ContentArea>
                   <Footer />
                   <PythonPlayground />
+                  <CodeTools />
                 </SidebarPush>
               </Wrapper>
             )

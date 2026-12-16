@@ -11,6 +11,15 @@
 // see docs/scores-setup.md. Firebase is loaded from Google's CDN only when
 // the feature is on, so it adds nothing to the site when it is off.
 import CourseSettings from "../../course-settings"
+import {
+  readVisited,
+  writeVisited,
+  readLast,
+  writeLast,
+  normalizePath,
+  pathToKey,
+  keyToPath,
+} from "../util/readingStore"
 import { taskById, withCurrentIds } from "../partials/PracticeTasks/tasks"
 import { migrateSavedIds } from "../partials/PracticeTasks/savedTasks"
 
@@ -89,19 +98,95 @@ const toAccount = (user) => {
     username,
     name: user.displayName || username || "Student",
     email: user.email || "",
+    // The name the student typed in themselves (see saveFullName)
+    fullName: readFullName(user.uid),
   }
 }
 
-let initialised = false
-function init() {
-  if (initialised || !scoresEnabled()) {
-    if (!scoresEnabled()) setState({ ready: true })
-    return
+// ---------- The student's own name ----------
+// A GitHub profile often has no name, or a nickname, so students type in
+// their real name once. Teachers see it instead of the GitHub name.
+const FULL_NAME_KEY = "full-name:"
+export const FULL_NAME_MAX = 80
+
+function readFullName(uid) {
+  try {
+    return window.localStorage.getItem(FULL_NAME_KEY + uid) || ""
+  } catch (e) {
+    return ""
   }
-  initialised = true
-  loadSdk()
-    .then(({ auth, authLib }) => {
+}
+
+function writeFullName(uid, name) {
+  try {
+    window.localStorage.setItem(FULL_NAME_KEY + uid, name)
+  } catch (e) {
+    // storage unavailable: the name is still in the account
+  }
+}
+
+export const cleanFullName = (name) =>
+  (name || "").replace(/\s+/g, " ").trim().slice(0, FULL_NAME_MAX)
+
+// Saves the name the student typed in, to this browser and their account
+export async function saveFullName(name) {
+  const fullName = cleanFullName(name)
+  if (!state.user) throw new Error("Sign in first.")
+  if (fullName.length < 2) throw new Error("Please type your full name.")
+  const sdk = await loadSdk()
+  const { fs } = sdk
+  await fs.setDoc(
+    resultRef(sdk, state.user.uid),
+    { ...profileFields(fs), fullName },
+    { merge: true },
+  )
+  writeFullName(state.user.uid, fullName)
+  setState({ user: { ...state.user, fullName } })
+  return fullName
+}
+
+// Firebase is loaded only for students who sign in: when they press (or
+// point at) the Sign in button, or on a device where they have signed in
+// before. Visitors who only read the material don't contact Firebase, and
+// Firebase stores nothing in their browser.
+const SIGNED_IN_KEY = `signed-in:${courseId}`
+
+// "1": signed in on this device, "0": signed out, missing: not known yet
+const signedInNote = () => {
+  try {
+    return window.localStorage.getItem(SIGNED_IN_KEY)
+  } catch (e) {
+    return "0"
+  }
+}
+
+const rememberSignedIn = (signedIn) => {
+  try {
+    window.localStorage.setItem(SIGNED_IN_KEY, signedIn ? "1" : "0")
+  } catch (e) {
+    // storage unavailable: Firebase then loads only when signing in
+  }
+}
+
+// Students who signed in before this note existed: Firebase's own sign-in
+// storage is already in the browser. Only the names of the browser's
+// databases are read; nothing is sent anywhere.
+const hasOldFirebaseSession = async () => {
+  try {
+    if (!window.indexedDB || !window.indexedDB.databases) return false
+    const dbs = await window.indexedDB.databases()
+    return dbs.some((db) => db.name === "firebaseLocalStorageDb")
+  } catch (e) {
+    return false
+  }
+}
+
+let authStarted = null
+function startAuth() {
+  if (!authStarted) {
+    authStarted = loadSdk().then(({ auth, authLib }) => {
       authLib.onAuthStateChanged(auth, (user) => {
+        rememberSignedIn(!!user)
         setState({ ready: true, user: user ? toAccount(user) : null })
         // Sync once per browser session (not on every page load), so the
         // database is used as little as possible
@@ -110,11 +195,48 @@ function init() {
         }
       })
     })
-    .catch((e) => setState({ ready: true, error: String(e.message || e) }))
+    authStarted.catch((e) => {
+      authStarted = null
+      setState({ ready: true, error: String(e.message || e) })
+    })
+  }
+  return authStarted
+}
+
+let initialised = false
+function init() {
+  if (initialised) return
+  initialised = true
+  if (!scoresEnabled()) {
+    setState({ ready: true })
+    return
+  }
+  const note = signedInNote()
+  if (note === "1") {
+    startAuth().catch(() => {})
+  } else if (note === "0") {
+    setState({ ready: true })
+  } else {
+    hasOldFirebaseSession().then((found) => {
+      if (found) startAuth().catch(() => {})
+      else setState({ ready: true })
+    })
+  }
+}
+
+// Starts loading Firebase a moment before the Sign in button is pressed, so
+// that the sign-in window can open straight away (browsers block windows
+// that open too long after the click)
+export function preloadSignIn() {
+  if (scoresEnabled()) startAuth().catch(() => {})
 }
 
 export async function signIn() {
+  await startAuth()
   const { auth, authLib } = await loadSdk()
+  // Already signed in on this device: no sign-in window needed
+  if (auth.authStateReady) await auth.authStateReady()
+  if (auth.currentUser) return
   const provider = new authLib.GithubAuthProvider()
   provider.setCustomParameters({ allow_signup: "true" })
   try {
@@ -145,12 +267,13 @@ export async function signIn() {
 export async function signOut() {
   const { auth, authLib } = await loadSdk()
   await authLib.signOut(auth)
+  rememberSignedIn(false)
 }
 
 function friendlyError(e) {
   const code = (e && e.code) || ""
   if (code === "auth/popup-blocked") {
-    return "The sign-in window was blocked. Allow pop-ups for this site and try again."
+    return "The sign-in window was blocked. Press Sign in again, or allow pop-ups for this site."
   }
   if (code === "auth/unauthorized-domain") {
     return "Sign-in is not set up for this web address yet. Please tell your teacher."
@@ -193,6 +316,78 @@ export async function recordSolved({ taskId, part, code }) {
     { merge: true },
   )
   return true
+}
+
+// Saves a page the student has read, and that it is now their last page.
+// Fails quietly if the database rules don't allow it yet.
+export async function recordReading({ path, title, at }) {
+  if (!scoresEnabled() || !state.user || !syncedThisSession(state.user.uid)) {
+    return false
+  }
+  const sdk = await loadSdk()
+  const { fs } = sdk
+  await fs.setDoc(
+    resultRef(sdk, state.user.uid),
+    {
+      updatedAt: fs.serverTimestamp(),
+      reading: {
+        visited: { [pathToKey(path)]: at },
+        last: { path: normalizePath(path), title: title || "", at },
+      },
+    },
+    { merge: true },
+  )
+  return true
+}
+
+// Reading progress: pages read on either side are kept on both, and the
+// newer "last page" wins.
+async function syncReading(sdk, ref, saved) {
+  const { fs } = sdk
+  const remote = (saved && saved.reading) || {}
+  const remoteVisited = Object.keys(remote.visited || {}).map(keyToPath)
+  const localVisited = readVisited().map(normalizePath)
+  const localLast = readLast()
+  const remoteLast = remote.last && remote.last.path ? remote.last : null
+
+  // Into this browser
+  const merged = [...new Set([...localVisited, ...remoteVisited])]
+  let changed = merged.length !== localVisited.length
+  if (changed) writeVisited(merged)
+  if (
+    remoteLast &&
+    (!localLast || (remoteLast.at || 0) > (localLast.at || 0))
+  ) {
+    writeLast(remoteLast)
+    changed = true
+  }
+
+  // Into the account
+  const missing = {}
+  localVisited
+    .filter((p) => !remoteVisited.includes(p))
+    .forEach((p) => (missing[pathToKey(p)] = Date.now()))
+  const lastIsNewer =
+    localLast &&
+    localLast.path &&
+    (!remoteLast || (localLast.at || 0) > (remoteLast.at || 0))
+  if (Object.keys(missing).length || lastIsNewer) {
+    const reading = {}
+    if (Object.keys(missing).length) reading.visited = missing
+    if (lastIsNewer) {
+      reading.last = {
+        path: normalizePath(localLast.path),
+        title: localLast.title || "",
+        at: localLast.at || Date.now(),
+      }
+    }
+    try {
+      await fs.setDoc(ref, { reading }, { merge: true })
+    } catch (e) {
+      // the database rules don't allow reading progress yet: tasks still sync
+    }
+  }
+  return changed
 }
 
 const readLocal = () => {
@@ -271,7 +466,14 @@ async function syncProgress() {
   }
   markSynced(state.user.uid)
 
-  let changed = false
+  if (saved.fullName && saved.fullName !== state.user.fullName) {
+    writeFullName(state.user.uid, saved.fullName)
+    setState({ user: { ...state.user, fullName: saved.fullName } })
+  } else if (!saved.fullName && state.user.fullName) {
+    await fs.setDoc(ref, { fullName: state.user.fullName }, { merge: true })
+  }
+
+  let changed = await syncReading(sdk, ref, saved)
   Object.entries(remote).forEach(([id, value]) => {
     const current = local[id] || {}
     if (!current.solved) {
