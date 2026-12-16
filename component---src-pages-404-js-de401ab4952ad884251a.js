@@ -1,0 +1,2 @@
+"use strict";(self.webpackChunkpython_programming_course=self.webpackChunkpython_programming_course||[]).push([[125],{3331:function(e,t,l){l.r(t);var n=l(6540),a=l(5372),r=l(5630),o=l(8154);t.default=()=>n.createElement(a.A,null,n.createElement(r.A,null,n.createElement(o.A,{title:"404"}),n.createElement("h1",null,"Ei löytynyt"),n.createElement("p",null,"Olet päätynyt osoitteeseen, jota ei ole olemassa.")))}}]);
+//# sourceMappingURL=component---src-pages-404-js-de401ab4952ad884251a.js.map
