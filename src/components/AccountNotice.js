@@ -1,7 +1,7 @@
 import React, { useState } from "react"
 import styled from "styled-components"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
-import { faMicrosoft } from "@fortawesome/free-brands-svg-icons"
+import { faGithub } from "@fortawesome/free-brands-svg-icons"
 import { faCheckCircle } from "@fortawesome/free-solid-svg-icons"
 import useAccount from "./useAccount"
 import { AccountButton } from "./AccountControls"
@@ -42,8 +42,9 @@ const AccountNotice = () => {
       <Box ok>
         <FontAwesomeIcon icon={faCheckCircle} aria-hidden="true" />
         <span>
-          Signed in as <strong>{account.user.name}</strong>. Solved tasks are
-          recorded for your course score.
+          Signed in as <strong>{account.user.name}</strong>
+          {account.user.username ? ` (@${account.user.username})` : ""}. Solved
+          tasks are recorded for your course score.
         </span>
       </Box>
     )
@@ -53,9 +54,11 @@ const AccountNotice = () => {
     <>
       <Box>
         <span>
-          <strong>Sign in to get your score recorded.</strong> You can practise
-          without signing in, but only signed-in results count. Tasks you solve
-          before signing in are saved to your account when you sign in.
+          <strong>Sign in with GitHub to get your score recorded.</strong> Use
+          the same GitHub account as for your course assignments. You can
+          practise without signing in, but only signed-in results count. Tasks
+          you solve before signing in are saved to your account when you sign
+          in.
         </span>
         <AccountButton
           type="button"
@@ -71,8 +74,8 @@ const AccountNotice = () => {
             }
           }}
         >
-          <FontAwesomeIcon icon={faMicrosoft} aria-hidden="true" />
-          Sign in with your school account
+          <FontAwesomeIcon icon={faGithub} aria-hidden="true" />
+          Sign in with GitHub
         </AccountButton>
       </Box>
       {account.error && <ErrorText role="alert">{account.error}</ErrorText>}

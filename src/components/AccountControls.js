@@ -1,7 +1,7 @@
 import React, { useState } from "react"
 import styled from "styled-components"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
-import { faMicrosoft } from "@fortawesome/free-brands-svg-icons"
+import { faGithub } from "@fortawesome/free-brands-svg-icons"
 import { faSignOutAlt } from "@fortawesome/free-solid-svg-icons"
 import useAccount from "./useAccount"
 import { scoresEnabled, signIn, signOut } from "../services/scores"
@@ -57,7 +57,9 @@ const AccountControls = () => {
   if (account.user) {
     return (
       <>
-        <Name title={account.user.email}>{account.user.name}</Name>
+        <Name title={account.user.username ? `@${account.user.username}` : ""}>
+          {account.user.name}
+        </Name>
         <AccountButton type="button" onClick={() => signOut()}>
           <FontAwesomeIcon icon={faSignOutAlt} aria-hidden="true" />
           Sign out
@@ -81,8 +83,8 @@ const AccountControls = () => {
         }
       }}
     >
-      <FontAwesomeIcon icon={faMicrosoft} aria-hidden="true" />
-      Sign in
+      <FontAwesomeIcon icon={faGithub} aria-hidden="true" />
+      Sign in with GitHub
     </AccountButton>
   )
 }

@@ -21,9 +21,9 @@ const courseSettings = {
     projectId: "",
     appId: "",
   },
-  // Microsoft Entra tenant ID (or domain, e.g. "laurea.fi") of the school, so
-  // that only school accounts can sign in. Leave empty to allow any account.
-  microsoftTenant: "",
+  // Identifies this course in the shared Firebase project. Use a different
+  // ID for every course (and every course run) that uses the same project.
+  scoresCourseId: "python-fundamentals-2026",
   courseVariants: [
     // {
     //   tmcOrganization: "hbc",

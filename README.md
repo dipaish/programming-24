@@ -43,4 +43,4 @@ Every page has a **Python** button (bottom right) that opens a panel for trying 
 
 ## Recording scores
 
-Students can sign in with their school Microsoft account so that solved practice tasks are recorded in Firebase, and teachers can see and export the scores on the `/teacher` page. The feature is off until it is configured: see [docs/scores-setup.md](docs/scores-setup.md). The security rules are in [`firestore.rules`](firestore.rules).
+Students can sign in with their GitHub account so that solved practice tasks are recorded in Firebase, and teachers can see and export the scores on the `/teacher` page. Several courses can share one Firebase project, each with its own `scoresCourseId` and teacher list. The feature is off until it is configured: see [docs/scores-setup.md](docs/scores-setup.md). The security rules are in [`firestore.rules`](firestore.rules).

@@ -2,7 +2,7 @@ import React, { useMemo, useState } from "react"
 import Helmet from "react-helmet"
 import styled from "styled-components"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
-import { faMicrosoft } from "@fortawesome/free-brands-svg-icons"
+import { faGithub } from "@fortawesome/free-brands-svg-icons"
 import {
   faDownload,
   faSyncAlt,
@@ -12,7 +12,15 @@ import Layout from "../templates/Layout"
 import Container from "../components/Container"
 import useAccount from "../components/useAccount"
 import { AccountButton } from "../components/AccountControls"
-import { scoresEnabled, signIn, fetchAllResults } from "../services/scores"
+import {
+  scoresEnabled,
+  signIn,
+  fetchAllResults,
+  fetchCourse,
+  saveCourseTeachers,
+  lookupGithubUser,
+  courseId,
+} from "../services/scores"
 import tasksByPart from "../partials/PracticeTasks/tasks"
 import { runTaskChecks } from "../partials/PracticeTasks/runChecks"
 
@@ -141,19 +149,64 @@ const TeacherPage = () => {
   const [verified, setVerified] = useState(null) // { uid: { taskId: bool } }
   const [progress, setProgress] = useState(null)
   const [selected, setSelected] = useState(null)
+  const [course, setCourse] = useState(null)
+  const [newTeacher, setNewTeacher] = useState("")
+  const [teacherMsg, setTeacherMsg] = useState(null)
+
+  const teacherList = (c) =>
+    (c.teachers || []).map((id) => ({
+      id,
+      username: (c.teacherNames || {})[id] || "",
+    }))
+
+  const addTeacher = async (e) => {
+    e.preventDefault()
+    setTeacherMsg(null)
+    try {
+      const user = await lookupGithubUser(newTeacher)
+      const list = teacherList(course)
+      if (list.some((t) => t.id === user.id)) {
+        setTeacherMsg(`@${user.username} is already a teacher.`)
+        return
+      }
+      const next = [...list, { id: user.id, username: user.username }]
+      await saveCourseTeachers(next)
+      setCourse(await fetchCourse())
+      setNewTeacher("")
+      setTeacherMsg(`Added @${user.username}.`)
+    } catch (err) {
+      setTeacherMsg(String(err.message || err))
+    }
+  }
+
+  const removeTeacher = async (id) => {
+    const list = teacherList(course).filter((t) => t.id !== id)
+    try {
+      await saveCourseTeachers(list)
+      setCourse(await fetchCourse())
+    } catch (err) {
+      setTeacherMsg(String(err.message || err))
+    }
+  }
 
   const load = async () => {
     setLoading(true)
     setError(null)
     try {
-      const rows = await fetchAllResults()
+      const [rows, courseDoc] = await Promise.all([
+        fetchAllResults(),
+        fetchCourse(),
+      ])
       rows.sort((a, b) => (a.name || "").localeCompare(b.name || ""))
       setStudents(rows)
+      setCourse(courseDoc || { teachers: [], teacherNames: {} })
       setVerified(null)
     } catch (e) {
       setError(
         e && e.code === "permission-denied"
-          ? "Your account is not allowed to see the results. Add your email address to the teacher list in firestore.rules and publish the rules."
+          ? `Your GitHub account${
+              account.user.username ? ` @${account.user.username}` : ""
+            } is not a teacher of this course (${courseId}). Ask a teacher of the course or the site admin to add you.`
           : String((e && e.message) || e),
       )
     } finally {
@@ -188,6 +241,7 @@ const TeacherPage = () => {
       (s) =>
         !q ||
         (s.name || "").toLowerCase().includes(q) ||
+        (s.username || "").toLowerCase().includes(q) ||
         (s.email || "").toLowerCase().includes(q),
     )
   }, [students, query])
@@ -195,6 +249,7 @@ const TeacherPage = () => {
   const exportCsv = () => {
     const header = [
       "name",
+      "github",
       "email",
       ...parts.map((p) => `part ${p} (of ${tasksByPart[p].length})`),
       `total (of ${totalTasks})`,
@@ -213,6 +268,7 @@ const TeacherPage = () => {
       lines.push(
         [
           s.name,
+          s.username ? `@${s.username}` : "",
           s.email,
           ...parts.map((p) => counts[p]),
           total,
@@ -253,10 +309,13 @@ const TeacherPage = () => {
   } else if (!account.user) {
     body = (
       <Panel>
-        <p>Sign in with your teacher account to see the students' scores.</p>
+        <p>
+          Sign in with your GitHub account to see the students' scores of this
+          course (<code className="language-text">{courseId}</code>).
+        </p>
         <AccountButton type="button" onClick={() => signIn().catch(() => {})}>
-          <FontAwesomeIcon icon={faMicrosoft} aria-hidden="true" />
-          Sign in
+          <FontAwesomeIcon icon={faGithub} aria-hidden="true" />
+          Sign in with GitHub
         </AccountButton>
         {account.error && <p role="alert">{account.error}</p>}
       </Panel>
@@ -312,7 +371,7 @@ const TeacherPage = () => {
               <Search
                 id="student-search"
                 type="search"
-                placeholder="Search by name or email"
+                placeholder="Search by name, GitHub username or email"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
@@ -370,7 +429,11 @@ const TeacherPage = () => {
                             {s.name || "(no name)"}
                           </LinkButton>
                           <br />
-                          <small>{s.email}</small>
+                          <small>
+                            {s.username ? `@${s.username}` : ""}
+                            {s.username && s.email ? " · " : ""}
+                            {s.email}
+                          </small>
                         </th>
                         {parts.map((p) => (
                           <td className="num" key={p}>
@@ -391,10 +454,60 @@ const TeacherPage = () => {
           </>
         )}
 
+        {course && (
+          <Panel style={{ marginTop: "1.5rem" }} aria-label="Teachers">
+            <h2 style={{ marginTop: 0 }}>Teachers of this course</h2>
+            <Muted>
+              Course ID <code className="language-text">{courseId}</code>.
+              Teachers can see all results of this course and add other
+              teachers.
+            </Muted>
+            {teacherList(course).length === 0 ? (
+              <p>No teachers added yet (admins always have access).</p>
+            ) : (
+              <ul>
+                {teacherList(course).map((t) => (
+                  <li key={t.id}>
+                    {t.username ? `@${t.username}` : `GitHub user ${t.id}`}{" "}
+                    <LinkButton
+                      type="button"
+                      onClick={() => removeTeacher(t.id)}
+                      aria-label={`Remove ${t.username || t.id}`}
+                    >
+                      remove
+                    </LinkButton>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <form onSubmit={addTeacher}>
+              <Row>
+                <label htmlFor="new-teacher" className="visually-hidden">
+                  GitHub username of the new teacher
+                </label>
+                <Search
+                  id="new-teacher"
+                  value={newTeacher}
+                  onChange={(e) => setNewTeacher(e.target.value)}
+                  placeholder="GitHub username of a teacher"
+                  autoComplete="off"
+                />
+                <AccountButton type="submit" disabled={!newTeacher.trim()}>
+                  Add teacher
+                </AccountButton>
+              </Row>
+            </form>
+            {teacherMsg && <p role="status">{teacherMsg}</p>}
+          </Panel>
+        )}
+
         {student && (
           <Panel style={{ marginTop: "1.5rem" }} aria-label="Student details">
             <h2 style={{ marginTop: 0 }}>{student.name}</h2>
-            <Muted>{student.email}</Muted>
+            <Muted>
+              {student.username ? `@${student.username} ` : ""}
+              {student.email}
+            </Muted>
             {Object.keys(student.tasks || {}).length === 0 && (
               <p>No solved tasks yet.</p>
             )}

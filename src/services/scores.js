@@ -1,7 +1,12 @@
 // Records practice-task results for signed-in students.
 //
-// Students sign in with their school Microsoft account (Firebase Authentication)
-// and every solved task is saved to Cloud Firestore in results/{uid}.
+// Students sign in with their GitHub account (Firebase Authentication) and
+// every solved task is saved to Cloud Firestore in
+//   courses/{courseId}/results/{uid}
+// so several courses can share one Firebase project. Each course document
+//   courses/{courseId}  { name, teachers: [GitHub user IDs] }
+// lists the teachers who may see that course's results.
+//
 // The feature is off until `firebase` is filled in in course-settings.js;
 // see docs/scores-setup.md. Firebase is loaded from Google's CDN only when
 // the feature is on, so it adds nothing to the site when it is off.
@@ -12,6 +17,7 @@ const CDN = `https://www.gstatic.com/firebasejs/${FIREBASE_VERSION}`
 const LOCAL_PREFIX = "practice-task:"
 
 const config = CourseSettings.firebase || {}
+export const courseId = CourseSettings.scoresCourseId || "default"
 
 export const scoresEnabled = () =>
   typeof window !== "undefined" && !!(config.apiKey && config.projectId)
@@ -58,6 +64,32 @@ function loadSdk() {
   return sdkPromise
 }
 
+const USERNAME_KEY = "github-username:"
+
+const githubIdOf = (user) => {
+  const info = (user.providerData || []).find(
+    (p) => p.providerId === "github.com",
+  )
+  return info ? String(info.uid) : ""
+}
+
+const toAccount = (user) => {
+  const githubId = githubIdOf(user)
+  let username = ""
+  try {
+    username = window.localStorage.getItem(USERNAME_KEY + user.uid) || ""
+  } catch (e) {
+    username = ""
+  }
+  return {
+    uid: user.uid,
+    githubId,
+    username,
+    name: user.displayName || username || "Student",
+    email: user.email || "",
+  }
+}
+
 let initialised = false
 function init() {
   if (initialised || !scoresEnabled()) {
@@ -68,16 +100,7 @@ function init() {
   loadSdk()
     .then(({ auth, authLib }) => {
       authLib.onAuthStateChanged(auth, (user) => {
-        setState({
-          ready: true,
-          user: user
-            ? {
-                uid: user.uid,
-                name: user.displayName || user.email || "Student",
-                email: user.email || "",
-              }
-            : null,
-        })
+        setState({ ready: true, user: user ? toAccount(user) : null })
         if (user) {
           syncProgress().catch((e) => setState({ error: String(e.message) }))
         }
@@ -88,16 +111,26 @@ function init() {
 
 export async function signIn() {
   const { auth, authLib } = await loadSdk()
-  const provider = new authLib.OAuthProvider("microsoft.com")
-  const params = { prompt: "select_account" }
-  if (config.microsoftTenant) {
-    // Only accounts of this organisation (e.g. the university) can sign in
-    params.tenant = config.microsoftTenant
-  }
-  provider.setCustomParameters(params)
+  const provider = new authLib.GithubAuthProvider()
+  provider.setCustomParameters({ allow_signup: "true" })
   try {
-    await authLib.signInWithPopup(auth, provider)
-    setState({ error: null })
+    const result = await authLib.signInWithPopup(auth, provider)
+    // The GitHub username is only available right after signing in
+    const info = authLib.getAdditionalUserInfo(result)
+    if (info && info.username) {
+      try {
+        window.localStorage.setItem(
+          USERNAME_KEY + result.user.uid,
+          info.username,
+        )
+      } catch (e) {
+        // storage unavailable
+      }
+      setState({ user: toAccount(result.user), error: null })
+      syncProgress().catch(() => {})
+    } else {
+      setState({ error: null })
+    }
   } catch (e) {
     if (e && e.code === "auth/popup-closed-by-user") return
     setState({ error: friendlyError(e) })
@@ -118,12 +151,27 @@ function friendlyError(e) {
   if (code === "auth/unauthorized-domain") {
     return "Sign-in is not set up for this web address yet. Please tell your teacher."
   }
+  if (code === "auth/account-exists-with-different-credential") {
+    return "This email address is already used by another sign-in method."
+  }
   return (e && e.message) || "Signing in failed."
 }
 
 // ---------- Results ----------
 
-const resultRef = ({ db, fs }, uid) => fs.doc(db, "results", uid)
+const resultRef = ({ db, fs }, uid) =>
+  fs.doc(db, "courses", courseId, "results", uid)
+
+const profileFields = (fs) => {
+  const fields = {
+    name: state.user.name,
+    email: state.user.email,
+    githubId: state.user.githubId,
+    updatedAt: fs.serverTimestamp(),
+  }
+  if (state.user.username) fields.username = state.user.username
+  return fields
+}
 
 // Saves one solved task. Called when all checks of a task pass.
 export async function recordSolved({ taskId, part, code }) {
@@ -133,9 +181,7 @@ export async function recordSolved({ taskId, part, code }) {
   await fs.setDoc(
     resultRef(sdk, state.user.uid),
     {
-      name: state.user.name,
-      email: state.user.email,
-      updatedAt: fs.serverTimestamp(),
+      ...profileFields(fs),
       tasks: {
         [taskId]: { part: Number(part), solvedAt: Date.now(), code },
       },
@@ -182,18 +228,12 @@ async function syncProgress() {
       }
     }
   })
-  if (Object.keys(missing).length > 0 || !snap.exists()) {
-    await fs.setDoc(
-      ref,
-      {
-        name: state.user.name,
-        email: state.user.email,
-        updatedAt: fs.serverTimestamp(),
-        tasks: missing,
-      },
-      { merge: true },
-    )
-  }
+  // Always refresh the profile (name, GitHub username) and add missing tasks
+  await fs.setDoc(
+    ref,
+    { ...profileFields(fs), tasks: missing },
+    { merge: true },
+  )
 
   let changed = false
   Object.entries(remote).forEach(([id, value]) => {
@@ -217,11 +257,50 @@ async function syncProgress() {
   }
 }
 
-// For the teacher page: every student's results (allowed only for the
-// teacher accounts listed in firestore.rules).
+// ---------- Teacher functions ----------
+// Allowed only for the course's teachers and the admins in firestore.rules.
+
 export async function fetchAllResults() {
   const sdk = await loadSdk()
   const { fs, db } = sdk
-  const snap = await fs.getDocs(fs.collection(db, "results"))
+  const snap = await fs.getDocs(
+    fs.collection(db, "courses", courseId, "results"),
+  )
   return snap.docs.map((d) => ({ uid: d.id, ...d.data() }))
+}
+
+export async function fetchCourse() {
+  const sdk = await loadSdk()
+  const { fs, db } = sdk
+  const snap = await fs.getDoc(fs.doc(db, "courses", courseId))
+  return snap.exists() ? snap.data() : null
+}
+
+// teachers: [{ id: "GitHub user ID", username: "login" }]
+export async function saveCourseTeachers(teachers) {
+  const sdk = await loadSdk()
+  const { fs, db } = sdk
+  await fs.setDoc(
+    fs.doc(db, "courses", courseId),
+    {
+      name: CourseSettings.subtitle || courseId,
+      teachers: teachers.map((t) => String(t.id)),
+      teacherNames: Object.fromEntries(
+        teachers.map((t) => [String(t.id), t.username || ""]),
+      ),
+      updatedAt: fs.serverTimestamp(),
+    },
+    { merge: true },
+  )
+}
+
+// Looks up a GitHub user by username (public GitHub API)
+export async function lookupGithubUser(username) {
+  const res = await fetch(
+    `https://api.github.com/users/${encodeURIComponent(username.trim())}`,
+  )
+  if (res.status === 404) throw new Error(`GitHub user "${username}" not found`)
+  if (!res.ok) throw new Error(`GitHub lookup failed (${res.status})`)
+  const data = await res.json()
+  return { id: String(data.id), username: data.login, name: data.name || "" }
 }

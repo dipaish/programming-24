@@ -1,30 +1,56 @@
 rules_version = '2';
 
 // Security rules for the practice-task scores (see docs/scores-setup.md).
-// Paste these into Firebase console > Firestore Database > Rules and press Publish.
+// One Firebase project can serve several courses:
+//   courses/{course}                  { name, teachers: [GitHub user IDs], teacherNames }
+//   courses/{course}/results/{uid}    one document per student
+// Deploy with: firebase deploy --only firestore:rules
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Teachers who may read every student's results: use the email addresses
-    // the teachers sign in with, in lowercase.
-    function isTeacher() {
+    // GitHub user ID of the signed-in user ("" if not signed in with GitHub)
+    function githubId() {
       return request.auth != null
-        && request.auth.token.email != null
-        && request.auth.token.email.lower() in [
-          'teacher.one@laurea.fi',
-          'teacher.two@laurea.fi'
-        ];
+          && 'github.com' in request.auth.token.firebase.identities
+        ? string(request.auth.token.firebase.identities['github.com'][0])
+        : '';
     }
 
-    match /results/{uid} {
-      // Students read and write only their own results
-      allow read: if request.auth != null && (request.auth.uid == uid || isTeacher());
-      allow create, update: if request.auth != null
-        && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['name', 'email', 'updatedAt', 'tasks'])
-        && request.resource.data.tasks is map
-        && request.resource.data.tasks.size() <= 200;
-      allow delete: if isTeacher();
+    // Admins can set up every course and add its teachers.
+    // GitHub user IDs: https://api.github.com/users/<username> shows "id".
+    function isAdmin() {
+      return githubId() in [
+        '1422859' // dipaish
+      ];
+    }
+
+    function isTeacher(course) {
+      return isAdmin()
+        || (githubId() != ''
+            && exists(/databases/$(database)/documents/courses/$(course))
+            && githubId() in get(/databases/$(database)/documents/courses/$(course)).data.teachers);
+    }
+
+    match /courses/{course} {
+      allow read: if isTeacher(course);
+      // Admins create courses; a course's teachers can manage its teacher list
+      allow create: if isAdmin();
+      allow update: if isTeacher(course)
+        && request.resource.data.teachers is list
+        && request.resource.data.teachers.size() <= 50;
+      allow delete: if isAdmin();
+
+      match /results/{uid} {
+        // Students read and write only their own results
+        allow read: if request.auth != null && (request.auth.uid == uid || isTeacher(course));
+        allow create, update: if request.auth != null
+          && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(
+               ['name', 'email', 'githubId', 'username', 'updatedAt', 'tasks'])
+          && request.resource.data.tasks is map
+          && request.resource.data.tasks.size() <= 300;
+        allow delete: if isTeacher(course);
+      }
     }
   }
 }
